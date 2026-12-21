@@ -29,36 +29,54 @@ export function isPhone(v: string): boolean {
 
 const str = (v: unknown, max = 2000): string => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 
+export const MAX_PROPERTIES = 10
+
+export type QuoteProperty = { postcode: string; address: string; bedrooms: string }
+
 export type QuoteInput = {
   services: string[]
   audience: 'agent' | 'landlord'
   name: string
+  /** Agent mode only. Empty for landlords. */
   company: string
+  branch: string
+  reference: string
   email: string
   phone: string
-  postcode: string
-  address: string
-  bedrooms: string
+  /** Landlords: exactly one. Agents: 1 to MAX_PROPERTIES. */
+  properties: QuoteProperty[]
   date: string
   notes: string
   consent: boolean
 }
 
+/**
+ * Validates a quote request. Error keys: services, name, company, email, phone, date, consent,
+ * properties (count), and properties.<n>.postcode / .address / .bedrooms for each property.
+ * Landlord mode takes one property and ignores company fields; agent mode needs a company and
+ * accepts up to MAX_PROPERTIES properties.
+ */
 export function parseQuote(raw: unknown, validServiceIds: string[]): { data: QuoteInput; errors: FieldErrors } {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   const services = Array.isArray(r.services)
     ? r.services.filter((s): s is string => typeof s === 'string' && validServiceIds.includes(s))
     : []
+  const audience: 'agent' | 'landlord' = r.audience === 'agent' ? 'agent' : 'landlord'
+  const rawProps = Array.isArray(r.properties) ? r.properties : []
+  const properties: QuoteProperty[] = rawProps
+    .filter((p): p is Record<string, unknown> => Boolean(p) && typeof p === 'object')
+    .slice(0, MAX_PROPERTIES + 1)
+    .map((p) => ({ postcode: str(p.postcode, 12), address: str(p.address, 300), bedrooms: str(p.bedrooms, 3) }))
   const data: QuoteInput = {
     services: Array.from(new Set(services)),
-    audience: r.audience === 'agent' ? 'agent' : 'landlord',
+    audience,
     name: str(r.name, 120),
-    company: str(r.company, 160),
+    company: audience === 'agent' ? str(r.company, 160) : '',
+    branch: audience === 'agent' ? str(r.branch, 120) : '',
+    reference: audience === 'agent' ? str(r.reference, 120) : '',
     email: str(r.email, 254),
     phone: str(r.phone, 40),
-    postcode: str(r.postcode, 12),
-    address: str(r.address, 300),
-    bedrooms: str(r.bedrooms, 3),
+    properties,
     date: str(r.date, 10),
     notes: str(r.notes, 2000),
     consent: r.consent === true,
@@ -66,12 +84,19 @@ export function parseQuote(raw: unknown, validServiceIds: string[]): { data: Quo
   const errors: FieldErrors = {}
   if (data.services.length === 0) errors.services = 'Choose at least one service.'
   if (data.name.length < 2) errors.name = 'Enter your name.'
-  if (data.audience === 'agent' && data.company.length < 2) errors.company = 'Enter your company or agency name.'
+  if (audience === 'agent' && data.company.length < 2) errors.company = 'Enter your company or agency name.'
   if (!isEmail(data.email)) errors.email = 'Enter a valid email address.'
   if (!isPhone(data.phone)) errors.phone = 'Enter a phone number with 10 to 15 digits.'
-  if (!isUkPostcode(data.postcode)) errors.postcode = 'Enter a valid UK postcode, for example SW1A 1AA.'
-  if (data.address.length < 3) errors.address = 'Enter the property address.'
-  if (data.bedrooms !== '' && !/^\d{1,2}$/.test(data.bedrooms)) errors.bedrooms = 'Enter a number of bedrooms.'
+  const max = audience === 'agent' ? MAX_PROPERTIES : 1
+  if (properties.length === 0) errors.properties = 'Add at least one property.'
+  else if (properties.length > max) {
+    errors.properties = audience === 'agent' ? `Add up to ${MAX_PROPERTIES} properties in one request.` : 'Send one property per request, or choose letting agent to add several.'
+  }
+  properties.slice(0, max).forEach((p, i) => {
+    if (!isUkPostcode(p.postcode)) errors[`properties.${i}.postcode`] = 'Enter a valid UK postcode, for example SW1A 1AA.'
+    if (p.address.length < 3) errors[`properties.${i}.address`] = 'Enter the property address.'
+    if (p.bedrooms !== '' && !/^\d{1,2}$/.test(p.bedrooms)) errors[`properties.${i}.bedrooms`] = 'Enter a number of bedrooms.'
+  })
   if (data.date !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) errors.date = 'Enter a valid date.'
   if (!data.consent) errors.consent = 'Please tick to agree before sending.'
   return { data, errors }

@@ -2,7 +2,7 @@
 
 import { setAudience, useAudience } from '@/lib/audience'
 
-export function AudienceSwitch({ variant = 'dark', label = 'Show prices for' }: { variant?: 'dark' | 'light'; label?: string }) {
+export function AudienceSwitch({ variant = 'dark', label = 'I am a' }: { variant?: 'dark' | 'light'; label?: string }) {
   const audience = useAudience()
   return (
     <div className={variant === 'light' ? 'switch switch--light' : 'switch'} role="group" aria-label={label}>

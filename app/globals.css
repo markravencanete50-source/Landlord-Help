@@ -624,3 +624,28 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .hp-price-grid > li { display: flex; }
 .hp-price-grid > li > .hp-price-card { width: 100%; }
 .form { margin-inline: auto; }
+
+/* Audience variants: both are server-rendered, html[data-audience] (set before paint) picks one. */
+.aud--agent { display: none; }
+html[data-audience='agent'] .aud--agent { display: block; }
+html[data-audience='agent'] .aud--landlord { display: none; }
+html[data-audience='agent'] .aud--agent.aud--inline { display: inline; }
+.home-hero__btns.aud--agent, .home-hero__btns.aud--landlord { display: none; }
+html:not([data-audience='agent']) .home-hero__btns.aud--landlord { display: flex; }
+html[data-audience='agent'] .home-hero__btns.aud--agent { display: flex; }
+/* Service pages: the chosen audience's block comes first and is highlighted. */
+.svc-audience .info-card { position: relative; }
+html[data-audience='agent'] .svc-audience .info-card--landlord { order: 2; }
+html:not([data-audience='agent']) .svc-audience .info-card--agent { order: 2; }
+html[data-audience='agent'] .svc-audience .info-card--agent,
+html:not([data-audience='agent']) .svc-audience .info-card--landlord { border-left-width: 5px; background: #f3f7ff; }
+html[data-audience='agent'] .svc-audience .info-card--agent h3::after,
+html:not([data-audience='agent']) .svc-audience .info-card--landlord h3::after { content: 'Your view'; margin-left: 10px; padding: 2px 8px; border-radius: 99px; background: #2563eb; color: #fff; font-size: 10px; letter-spacing: 1px; vertical-align: 1px; }
+.as-aud { margin: 14px 0 0; padding: 12px 14px; border-left: 3px solid #2563eb; background: #f3f7ff; border-radius: 6px; font-size: 14px; line-height: 1.65; color: #334155; }
+.as-aud strong { display: block; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #0f1f3d; margin-bottom: 4px; }
+/* Quote form: property blocks for agents */
+.prop-block { border: 1px solid var(--gray-200); border-radius: 12px; padding: 18px 20px; background: #fff; display: grid; gap: 14px; }
+.prop-block__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.prop-block__head h3 { margin: 0; font-size: 15px; font-weight: 700; color: #0f1f3d; }
+.linkbtn { background: none; border: 0; padding: 8px 4px; min-height: 44px; font: inherit; font-size: 14px; font-weight: 600; color: #2563eb; text-decoration: underline; cursor: pointer; }
+html[data-audience='agent'] .how-grid > div:first-child { order: 2; }

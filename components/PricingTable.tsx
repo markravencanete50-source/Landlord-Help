@@ -11,11 +11,11 @@ export function PricingTable() {
   return (
     <div>
       <div className="toggle-row">
-        <AudienceSwitch variant="light" label="Show prices for" />
+        <AudienceSwitch variant="light" />
         <p className="small soft" style={{ margin: 0 }} aria-live="polite">
           {audience === 'agent'
-            ? `Showing trade prices (${discountPercent}% off the landlord price).`
-            : 'Showing landlord prices.'}
+            ? `Trade prices shown, ${discountPercent}% below the landlord price. Your rate is confirmed when your trade account is set up.`
+            : 'Landlord prices shown. Letting agents can switch to trade prices.'}
         </p>
       </div>
       <div className={`tablewrap rates--${audience}`}>

@@ -6,6 +6,8 @@ import type { RailItem } from '@/components/CategoryRail'
 import { PriceFigure } from '@/components/PriceFigure'
 import { FaqList } from '@/components/FaqList'
 import { JsonLd } from '@/components/JsonLd'
+import { Aud, AudBlock } from '@/components/Aud'
+import { AGENT_FAQS, LANDLORD_FAQS, allFaqs } from '@/lib/faqs'
 import { CATEGORIES, getCategory, getService, servicePath, servicesIn } from '@/lib/services'
 import { pageMeta, faqLd } from '@/lib/seo'
 import { SITE_TAGLINE } from '@/lib/config'
@@ -29,33 +31,6 @@ const LOOKS: Record<string, { image: string; accent: string }> = {
   insurance: { image: '/images/insurance-rain-roof.webp', accent: '#0369a1' },
 }
 const FALLBACK_LOOK = { image: '/images/insurance-rain-roof.webp', accent: '#2563eb' }
-
-const HOME_FAQS = [
-  {
-    q: 'Do you charge a management fee?',
-    a: 'No. Landlord Help sells individual services. You pay the price shown for the job you book, and nothing is taken from your rent.',
-  },
-  {
-    q: 'Who carries out the work?',
-    a: 'The jobs are delivered by the House of Lettings team and its qualified engineers, assessors and inventory clerks. Gas safety checks are carried out by Gas Safe registered engineers.',
-  },
-  {
-    q: 'How does booking work?',
-    a: 'You send a quote request with the services, the property and your preferred date. Our team confirms the price and the date with you. Nothing is charged online.',
-  },
-  {
-    q: 'What is the trade price for letting agents?',
-    a: 'Agents on a trade account get a lower price on every service, one monthly invoice and bulk booking across properties. Your trade rate is confirmed when your account is set up.',
-  },
-  {
-    q: 'Are the prices final?',
-    a: 'Prices marked "from" depend on the size and location of the property, and some services are quoted per case. We confirm the exact price before you commit.',
-  },
-  {
-    q: 'Which parts of the UK do you cover?',
-    a: 'Enter the property postcode on the quote form and we will confirm whether we can cover it. Legal information on this site is written for England unless stated.',
-  },
-]
 
 const Tick = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -118,22 +93,37 @@ export default function Home() {
           <h1 id="hero-title">
             Every landlord service, <span>priced up front and booked in minutes</span>
           </h1>
-          <p className="home-hero__sub">
+          <p className="home-hero__sub aud aud--landlord">
             Gas safety, EICRs, EPCs, inventories, referencing and more. One service at a time, at a fixed price, with no
             management fee.
+          </p>
+          <p className="home-hero__sub aud aud--agent">
+            Outsource inventories, safety certificates and referencing on a trade account: trade prices, one invoice a month
+            and a whole list of properties in one request.
           </p>
           <div className="home-hero__form">
             <HeroForm />
           </div>
-          <div className="home-hero__btns">
-            <Link href="/services" className="btn">
-              See all services
+          <div className="home-hero__btns aud aud--landlord">
+            <Link href="/quote?audience=landlord" className="btn">
+              Get a quote
+            </Link>
+            <Link href="/for-landlords" className="btn">
+              What you need before you let
             </Link>
             <Link href="/pricing" className="btn">
               See all prices
             </Link>
+          </div>
+          <div className="home-hero__btns aud aud--agent">
             <Link href="/trade-account" className="btn">
-              Trade account
+              Open a trade account
+            </Link>
+            <Link href="/quote?audience=agent" className="btn">
+              Book several properties
+            </Link>
+            <Link href="/for-agents" className="btn">
+              See the trade rate card
             </Link>
           </div>
         </div>
@@ -145,8 +135,15 @@ export default function Home() {
         <div className="hp-price-in">
           <div className="hp-price-head">
             <div className="hp-price-kicker">Popular prices</div>
-            <h2 id="price-title">The jobs landlords book most, at the prices we charge</h2>
-            <p>Fixed prices for the essentials. Switch to trade prices on any service page if you are a letting agent.</p>
+            <h2 id="price-title">
+              <Aud landlord="The jobs landlords book most, at the prices we charge" agent="The jobs agents outsource most, at trade prices" />
+            </h2>
+            <p>
+              <Aud
+                landlord="Fixed prices for the essentials. If you are a letting agent, choose the letting agent view for trade prices."
+                agent="Trade prices for the essentials, shown below the landlord rate. Your trade rate is confirmed when your account is set up."
+              />
+            </p>
           </div>
           <ul className="hp-price-grid">
             {strip.map((s, i) => (
@@ -378,7 +375,12 @@ export default function Home() {
               Frequently asked questions
             </h2>
           </div>
-          <FaqList faqs={HOME_FAQS} center />
+          <AudBlock only="landlord">
+            <FaqList faqs={LANDLORD_FAQS} center />
+          </AudBlock>
+          <AudBlock only="agent">
+            <FaqList faqs={AGENT_FAQS} center />
+          </AudBlock>
         </div>
       </section>
 
@@ -401,7 +403,7 @@ export default function Home() {
         </div>
       </section>
 
-      <JsonLd data={faqLd(HOME_FAQS)} />
+      <JsonLd data={faqLd(allFaqs())} />
     </>
   )
 }

@@ -2,6 +2,7 @@
 
 import { useAudience } from '@/lib/audience'
 import { CATEGORIES, servicesIn } from '@/lib/services'
+import { Aud } from './Aud'
 
 export function QuoteBox() {
   const audience = useAudience()
@@ -25,7 +26,9 @@ export function QuoteBox() {
           </select>
         </div>
         <div className="field">
-          <label htmlFor="qb-postcode">Property postcode</label>
+          <label htmlFor="qb-postcode">
+            <Aud agent="First property postcode" landlord="Property postcode" />
+          </label>
           <input
             id="qb-postcode"
             name="postcode"
@@ -36,7 +39,7 @@ export function QuoteBox() {
           />
         </div>
         <button type="submit" className="btn">
-          Get a quote
+          <Aud agent="Get a trade quote" landlord="Get a quote" />
         </button>
       </div>
     </form>

@@ -38,11 +38,11 @@ export function ServiceCatalogue() {
       <section className="as-section" aria-label="Services by group">
         <div className="as-section-in">
           <div className="toggle-row">
-            <AudienceSwitch variant="light" label="Show prices for" />
+            <AudienceSwitch variant="light" />
             <p className="small soft" style={{ margin: 0 }} aria-live="polite">
               {audience === 'agent'
-                ? `Showing trade prices (${discountPercent}% off the landlord price).`
-                : 'Showing landlord prices.'}
+                ? `Trade prices shown, ${discountPercent}% below the landlord price.`
+                : 'Landlord prices shown. Letting agents can switch to trade prices.'}
             </p>
           </div>
           {CATEGORIES.map((c, ci) => (
@@ -83,6 +83,10 @@ export function ServiceCatalogue() {
                           <div>
                             <div className="as-label">What it is</div>
                             <p className="as-text">{s.whatItIs}</p>
+                            <p className="as-aud">
+                              <strong>{audience === 'agent' ? 'For letting agents' : 'For landlords'}</strong>
+                              {audience === 'agent' ? s.forAgents : s.forLandlords}
+                            </p>
                             <div className="as-label as-label--next">What&rsquo;s included</div>
                             <ul className="as-incl">
                               {s.included.map((item) => (

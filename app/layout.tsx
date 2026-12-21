@@ -5,6 +5,7 @@ import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
 import { MotionLayer } from '@/components/MotionLayer'
 import { JsonLd } from '@/components/JsonLd'
+import { AUDIENCE_BOOT_SCRIPT } from '@/lib/audience-boot'
 import { SITE_NAME, SITE_TAGLINE, SITE_URL, absoluteUrl } from '@/lib/config'
 
 export const metadata: Metadata = {
@@ -37,9 +38,9 @@ const organisation = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB">
+    <html lang="en-GB" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <script dangerouslySetInnerHTML={{ __html: AUDIENCE_BOOT_SCRIPT }} />
       </head>
       <body>
         <a href="#main" className="skip">

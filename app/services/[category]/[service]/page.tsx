@@ -118,11 +118,11 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
                 </h2>
                 <p className="as-text">{s.whatItIs}</p>
                 <div className="svc-audience">
-                  <div className="info-card">
+                  <div className="info-card info-card--agent">
                     <h3>For letting agents</h3>
                     <p>{s.forAgents}</p>
                   </div>
-                  <div className="info-card">
+                  <div className="info-card info-card--landlord">
                     <h3>For landlords</h3>
                     <p>{s.forLandlords}</p>
                   </div>

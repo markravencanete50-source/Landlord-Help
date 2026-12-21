@@ -24,6 +24,7 @@ function subscribe(cb: () => void) {
 }
 
 export function setAudience(a: Audience) {
+  document.documentElement.setAttribute('data-audience', a)
   try {
     window.localStorage.setItem(KEY, a)
   } catch {

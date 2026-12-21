@@ -26,19 +26,34 @@ export async function POST(request: Request) {
   }
 
   const names = data.services.map((id) => getService(id)?.name ?? id).join(', ')
+  const propertyRows: [string, string][] =
+    data.properties.length === 1
+      ? [
+          ['Postcode', normalisePostcode(data.properties[0].postcode)],
+          ['Address', data.properties[0].address],
+          ['Bedrooms', data.properties[0].bedrooms],
+        ]
+      : data.properties.map((p, i) => [
+          `Property ${i + 1}`,
+          `${normalisePostcode(p.postcode)}\n${p.address}\nBedrooms: ${p.bedrooms || '-'}`,
+        ])
   const result = await sendLead({
-    subject: `Quote request (${data.audience}): ${names}`.slice(0, 200),
+    subject: `Quote request (${data.audience}${data.properties.length > 1 ? `, ${data.properties.length} properties` : ''}): ${names}`.slice(0, 200),
     replyTo: data.email,
     rows: [
       ['Audience', data.audience === 'agent' ? 'Letting or estate agent' : 'Private landlord'],
       ['Services', names],
       ['Name', data.name],
-      ['Company', data.company],
+      ...(data.audience === 'agent'
+        ? ([
+            ['Company', data.company],
+            ['Branch', data.branch],
+            ['Landlord or client reference', data.reference],
+          ] as [string, string][])
+        : []),
       ['Email', data.email],
       ['Phone', data.phone],
-      ['Postcode', normalisePostcode(data.postcode)],
-      ['Address', data.address],
-      ['Bedrooms', data.bedrooms],
+      ...propertyRows,
       ['Preferred date', data.date],
       ['Notes', data.notes],
     ],
