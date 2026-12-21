@@ -31,8 +31,8 @@ export default function PricingPage() {
         <div className="wrap">
           <PricingTable />
           <p className="small soft" style={{ marginTop: 20, maxWidth: '70ch' }}>
-            Prices include VAT where it applies. Trade prices are for letting agents with a trade account and use a
-            placeholder discount until your account is agreed.{' '}
+            Prices include VAT where it applies. Trade prices are for letting agents with a trade account and are
+            confirmed when your account is set up.{' '}
             <Link href="/trade-account">Open a trade account</Link>.
           </p>
         </div>

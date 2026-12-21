@@ -32,7 +32,7 @@ export function RateCard() {
       </ul>
       <p className="ratecard__note">
         {audience === 'agent'
-          ? `Trade prices show ${discountPercent}% off the landlord price. Placeholder rate, confirmed when your trade account is set up.`
+          ? `Trade prices show ${discountPercent}% off the landlord price. Confirmed when your trade account is set up.`
           : `Landlord prices. Letting agents on a trade account pay ${discountPercent}% less.`}{' '}
         <Link href="/pricing">See every price</Link>
       </p>

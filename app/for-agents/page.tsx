@@ -18,7 +18,7 @@ export const metadata = pageMeta({
 const BENEFITS = [
   {
     t: 'Trade pricing on every service',
-    d: `A lower price than the landlord rate on every service we sell. The rate card below shows both side by side. The discount is currently a placeholder of ${discountPercent}% and is confirmed when your account is set up.`,
+    d: `A lower price than the landlord rate on every service we sell. The rate card below shows both side by side. Your trade rate is confirmed when your account is set up.`,
   },
   {
     t: 'One invoice a month',

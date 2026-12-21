@@ -14,7 +14,7 @@ export function PricingTable() {
         <AudienceSwitch variant="light" label="Show prices for" />
         <p className="small soft" style={{ margin: 0 }} aria-live="polite">
           {audience === 'agent'
-            ? `Showing trade prices (${discountPercent}% off, placeholder rate).`
+            ? `Showing trade prices (${discountPercent}% off the landlord price).`
             : 'Showing landlord prices.'}
         </p>
       </div>

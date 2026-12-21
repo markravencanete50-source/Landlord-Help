@@ -34,7 +34,7 @@ const HOME_FAQS = [
   },
   {
     q: 'What is the trade price for letting agents?',
-    a: 'Agents on a trade account get a lower price on every service, one monthly invoice and bulk booking across properties. The trade discount is currently shown as a placeholder and is confirmed when your account is set up.',
+    a: 'Agents on a trade account get a lower price on every service, one monthly invoice and bulk booking across properties. Your trade rate is confirmed when your account is set up.',
   },
   {
     q: 'Are the prices final?',

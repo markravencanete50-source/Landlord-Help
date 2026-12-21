@@ -5,7 +5,7 @@ import { pageMeta } from '@/lib/seo'
 import { DELIVERED_BY } from '@/lib/config'
 
 export const metadata = pageMeta({
-  title: 'About Landlord Help | Landlord Services at Fixed Prices | Landlord Help',
+  title: 'About Us | Landlord Services at Fixed Prices | Landlord Help',
   description:
     'Landlord Help sells landlord services one at a time at fixed prices, for letting agents and private landlords. Jobs are delivered by the House of Lettings team.',
   path: '/about',

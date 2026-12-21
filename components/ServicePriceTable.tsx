@@ -32,8 +32,7 @@ export function ServicePriceTable({ lines }: { lines: PriceLine[] }) {
       </table>
       {hasNumbers && (
         <p className="small soft" style={{ marginTop: 12 }}>
-          Trade price is for letting agents with a trade account ({discountPercent}% off the landlord price, placeholder
-          rate).
+          Trade price is for letting agents with a trade account ({discountPercent}% off the landlord price).
         </p>
       )}
     </div>
