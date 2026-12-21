@@ -33,7 +33,7 @@ export default function ServicesPage() {
         title="Individual Landlord Services"
         subtitle={`${SERVICES.length} services in ${CATEGORIES.length} groups. Book any of them on its own, at a fixed price, with no management fee. Prices include VAT where it applies.`}
         note={'"From" prices are starting rates. The final cost depends on the size and location of the property.'}
-        image="/images/Background_of_the_services.webp"
+        image="/images/services-ladder-brick-house.webp"
         imageAlt="An adviser going through paperwork with two clients"
         ctas={[
           { label: 'Get a quote', href: '/quote' },

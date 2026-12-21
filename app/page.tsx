@@ -21,13 +21,14 @@ export const metadata = pageMeta({
 const STRIP = ['gas-safety', 'epc', 'eicr', 'check-out', 'referencing-service']
 
 const LOOKS: Record<string, { image: string; accent: string }> = {
-  inventory: { image: '/images/editorial/how-to-inspect-a-rental-property.webp', accent: '#2563eb' },
-  marketing: { image: '/images/editorial/how-to-prepare-your-property-for-tenants.webp', accent: '#7c3aed' },
-  referencing: { image: '/images/editorial/how-to-find-and-check-a-tenant.webp', accent: '#0e7490' },
-  compliance: { image: '/images/editorial/how-to-complete-landlord-safety-checks.webp', accent: '#16a34a' },
-  legal: { image: '/images/editorial/eviction-notices-and-tenant-rights.webp', accent: '#b45309' },
+  inventory: { image: '/images/cat-inventory-window-check.webp', accent: '#2563eb' },
+  marketing: { image: '/images/cat-marketing-living-room.webp', accent: '#7c3aed' },
+  referencing: { image: '/images/cat-referencing-handshake.webp', accent: '#0e7490' },
+  compliance: { image: '/images/cat-compliance-electrician.webp', accent: '#16a34a' },
+  legal: { image: '/images/cat-legal-signing.webp', accent: '#b45309' },
+  insurance: { image: '/images/insurance-rain-roof.webp', accent: '#0369a1' },
 }
-const FALLBACK_LOOK = { image: '/images/Background_of_the_services.webp', accent: '#2563eb' }
+const FALLBACK_LOOK = { image: '/images/insurance-rain-roof.webp', accent: '#2563eb' }
 
 const HOME_FAQS = [
   {

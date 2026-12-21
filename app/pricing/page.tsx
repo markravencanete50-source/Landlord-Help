@@ -21,7 +21,7 @@ export default function PricingPage() {
         eyebrow="Fixed prices"
         title="Every price in one place"
         subtitle="Fixed prices for each service. Prices marked &ldquo;from&rdquo; depend on the property, and some services are quoted per case."
-        image="/images/Background_of_the_services.webp"
+        image="/images/pricing-desk-calculator.webp"
         imageAlt="An adviser going through paperwork with two clients"
         ctas={[
           { label: 'Get a quote', href: '/quote' },

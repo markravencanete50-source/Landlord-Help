@@ -80,7 +80,7 @@ export default function ForAgentsPage() {
         eyebrow="Trade accounts for letting agents"
         title="Outsource your lettings jobs"
         subtitle="Fixed prices, branded reports, one invoice. Send us the jobs your team does not have time for."
-        image="/images/Background_of_the_services.webp"
+        image="/images/agents-office-desk.webp"
         imageAlt="An adviser going through paperwork with two clients"
         ctas={[
           { label: 'Open a trade account', href: '/trade-account' },
