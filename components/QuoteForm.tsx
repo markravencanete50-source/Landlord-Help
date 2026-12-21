@@ -106,6 +106,7 @@ export function QuoteForm() {
   return (
     <form className="form" onSubmit={onSubmit} noValidate>
       <ServiceChips
+        audience={audience}
         selected={services}
         error={errors.services}
         onToggle={(id) => setServices((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))}

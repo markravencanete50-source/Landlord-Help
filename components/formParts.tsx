@@ -45,11 +45,13 @@ export function ServiceChips({
   onToggle,
   error,
   legend = 'Services',
+  audience = 'landlord',
 }: {
   selected: string[]
   onToggle: (id: string) => void
   error?: string
   legend?: string
+  audience?: 'landlord' | 'agent'
 }) {
   return (
     <fieldset className="field" aria-describedby={error ? 'services-err' : undefined}>
@@ -65,7 +67,7 @@ export function ServiceChips({
               <label key={s.id} className="chip">
                 <input type="checkbox" checked={selected.includes(s.id)} onChange={() => onToggle(s.id)} />
                 <span>{s.short}</span>
-                <span className="p">{headlinePrice(s)}</span>
+                <span className="p">{headlinePrice(s, audience)}</span>
               </label>
             ))}
           </div>

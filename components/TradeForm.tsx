@@ -90,6 +90,7 @@ export function TradeForm() {
       </div>
 
       <ServiceChips
+        audience="agent"
         legend="Services you want to outsource"
         selected={services}
         error={errors.services}
