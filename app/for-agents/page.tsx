@@ -1,10 +1,9 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
-import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { PageHero } from '@/components/PageHero'
 import { JsonLd } from '@/components/JsonLd'
 import { CtaBand } from '@/components/ServiceCta'
 import { CATEGORIES, headlinePrice, servicePath, servicesIn } from '@/lib/services'
-import { discountPercent } from '@/lib/pricing'
 import { breadcrumbLd, pageMeta } from '@/lib/seo'
 
 export const metadata = pageMeta({
@@ -76,52 +75,50 @@ const RRA = [
 export default function ForAgentsPage() {
   return (
     <>
-      <section className="pagehead">
-        <div className="wrap">
-          <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'For agents' }]} />
-          <div className="split">
-            <div>
-              <h1 data-reveal="">Outsource your lettings jobs</h1>
-              <p className="lead" data-reveal="" style={{ '--d': 1 } as CSSProperties}>
-                Fixed prices, branded reports, one invoice. Send us the jobs your team does not have time for.
-              </p>
-            </div>
-            <div className="btn-row" data-reveal="" style={{ '--d': 2 } as CSSProperties}>
-              <Link href="/trade-account" className="btn">
-                Open a trade account
-              </Link>
-              <Link href="/quote?audience=agent" className="btn btn--ghost">
-                Get a quote
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        crumbs={[{ name: 'Home', href: '/' }, { name: 'For agents' }]}
+        eyebrow="Trade accounts for letting agents"
+        title="Outsource your lettings jobs"
+        subtitle="Fixed prices, branded reports, one invoice. Send us the jobs your team does not have time for."
+        image="/images/Background_of_the_services.webp"
+        imageAlt="An adviser going through paperwork with two clients"
+        ctas={[
+          { label: 'Open a trade account', href: '/trade-account' },
+          { label: 'Get a quote', href: '/quote?audience=agent', variant: 'ghost' },
+        ]}
+        float={{ label: 'Trade pricing', value: 'Every service', sub: 'One invoice a month' }}
+      />
 
-      <section className="sec sec--green on-dark" aria-labelledby="ben-title">
-        <div className="wrap split">
-          <h2 id="ben-title" className="head" data-reveal="" style={{ maxWidth: '12ch' }}>
-            What a trade account gives you
-          </h2>
-          <ul className="facts">
+      <section className="sec sec--navy on-dark" aria-labelledby="ben-title">
+        <div className="wrap">
+          <div className="sec-head" data-reveal="">
+            <span className="kicker">Trade account</span>
+            <h2 id="ben-title" className="sec-title">
+              What a trade account gives you
+            </h2>
+          </div>
+          <ul className="benefit-grid">
             {BENEFITS.map((b, i) => (
-              <li key={b.t} data-reveal="" style={{ '--d': Math.min(i, 3) } as CSSProperties}>
-                {b.t}
-                <span>{b.d}</span>
+              <li key={b.t} className="benefit" data-reveal="" style={{ '--d': Math.min(i, 3) } as CSSProperties}>
+                <h3>{b.t}</h3>
+                <p>{b.d}</p>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      <section className="sec" aria-labelledby="rate-title">
+      <section className="sec sec--light" id="rate-card" aria-labelledby="rate-title" style={{ scrollMarginTop: 'var(--nav-h)' }}>
         <div className="wrap">
-          <h2 id="rate-title" className="head" data-reveal="" style={{ marginBottom: 12 }}>
-            Rate card
-          </h2>
-          <p className="soft" style={{ marginBottom: 28 }}>
-            Landlord price against trade price. Prices marked &ldquo;from&rdquo; depend on the property.
-          </p>
+          <div className="sec-head" data-reveal="">
+            <span className="kicker">Prices</span>
+            <h2 id="rate-title" className="sec-title">
+              Rate card
+            </h2>
+            <p className="sec-sub">
+              Landlord price against trade price. Prices marked &ldquo;from&rdquo; depend on the property.
+            </p>
+          </div>
           <div className="tablewrap" data-reveal="">
             <table className="rates">
               <caption className="sr-only">Landlord and trade prices</caption>
@@ -151,28 +148,29 @@ export default function ForAgentsPage() {
         </div>
       </section>
 
-      <section className="sec sec--paper2" aria-labelledby="rra-title">
+      <section className="sec" aria-labelledby="rra-title">
         <div className="wrap">
-          <h2 id="rra-title" className="head" data-reveal="" style={{ maxWidth: '16ch' }}>
-            Renters&rsquo; Rights Act checklist for agents
-          </h2>
-          <p className="review-note" style={{ marginTop: 24 }}>
+          <div className="sec-head" data-reveal="">
+            <span className="kicker">Checklist</span>
+            <h2 id="rra-title" className="sec-title">
+              Renters&rsquo; Rights Act checklist for agents
+            </h2>
+          </div>
+          <p className="review-note">
             A starting checklist, not legal advice. The Act is being brought in in stages, so check GOV.UK for the
             current position. (Owner: review before launch.)
           </p>
           <ul className="audience-cols" style={{ marginTop: 0 }}>
             {RRA.map((r, i) => (
-              <li key={r.t} data-reveal="" style={{ '--d': i % 2 } as CSSProperties}>
-                <div style={{ background: 'var(--paper)', padding: 'clamp(20px,2.4vw,32px)' }}>
-                  <h3 style={{ fontSize: '1.375rem', marginBottom: 8 }}>{r.t}</h3>
-                  <p style={{ margin: 0 }}>{r.d}</p>
-                </div>
+              <li key={r.t} className="info-card" data-reveal="" style={{ '--d': i % 2 } as CSSProperties}>
+                <h3>{r.t}</h3>
+                <p>{r.d}</p>
               </li>
             ))}
           </ul>
-          <p style={{ marginTop: 24 }}>
+          <p style={{ marginTop: 24, fontSize: 15 }}>
             Inventories, inspections and check-out reports are the evidence these rules lean on.{' '}
-            <Link href="/services/inventory">See inventory and inspection services</Link>.
+            <Link href="/services/inventory" className="textlink">See inventory and inspection services</Link>.
           </p>
         </div>
       </section>

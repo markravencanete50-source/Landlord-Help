@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
-import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { PageHero } from '@/components/PageHero'
 import { JsonLd } from '@/components/JsonLd'
 import { GUIDES } from '@/lib/guides'
 import { breadcrumbLd, pageMeta } from '@/lib/seo'
@@ -15,16 +15,13 @@ export const metadata = pageMeta({
 export default function GuidesPage() {
   return (
     <>
-      <section className="pagehead">
-        <div className="wrap">
-          <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Guides' }]} />
-          <h1 data-reveal="">Guides for landlords and agents</h1>
-          <p className="lead" data-reveal="" style={{ '--d': 1 } as CSSProperties}>
-            Short, careful explanations of the rules behind the certificates. General information, not legal advice.
-          </p>
-        </div>
-      </section>
-      <section className="sec sec--tight" aria-label="Guides">
+      <PageHero
+        crumbs={[{ name: 'Home', href: '/' }, { name: 'Guides' }]}
+        eyebrow="Landlord guides"
+        title="Guides for landlords and agents"
+        subtitle="Short, careful explanations of the rules behind the certificates. General information, not legal advice."
+      />
+      <section className="sec sec--light" aria-label="Guides">
         <div className="wrap">
           <ul className="guides">
             {GUIDES.map((g, i) => (

@@ -1,6 +1,5 @@
 import { Suspense } from 'react'
-import type { CSSProperties } from 'react'
-import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { PageHero } from '@/components/PageHero'
 import { QuoteForm } from '@/components/QuoteForm'
 import { pageMeta } from '@/lib/seo'
 import { CONTACT_PHONE } from '@/lib/config'
@@ -16,17 +15,13 @@ export const metadata = pageMeta({
 export default function QuotePage() {
   return (
     <>
-      <section className="pagehead">
-        <div className="wrap">
-          <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Get a quote' }]} />
-          <h1 data-reveal="">Get a quote or book a service</h1>
-          <p className="lead" data-reveal="" style={{ '--d': 1 } as CSSProperties}>
-            Tell us what you need and where. We reply to confirm the price and a date. Nothing is charged online.
-            {CONTACT_PHONE ? ` Or call ${CONTACT_PHONE}.` : ''}
-          </p>
-        </div>
-      </section>
-      <section className="sec sec--tight" aria-label="Quote request form">
+      <PageHero
+        crumbs={[{ name: 'Home', href: '/' }, { name: 'Get a quote' }]}
+        eyebrow="No payment online"
+        title="Get a quote or book a service"
+        subtitle={`Tell us what you need and where. We reply to confirm the price and a date. Nothing is charged online.${CONTACT_PHONE ? ` Or call ${CONTACT_PHONE}.` : ''}`}
+      />
+      <section className="sec sec--light" aria-label="Quote request form">
         <div className="wrap">
           <Suspense fallback={<p>Loading the form...</p>}>
             <QuoteForm />

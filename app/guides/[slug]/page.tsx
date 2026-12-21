@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { PageHero } from '@/components/PageHero'
 import { FaqList } from '@/components/FaqList'
 import { JsonLd } from '@/components/JsonLd'
 import { CtaBand } from '@/components/ServiceCta'
@@ -40,13 +40,12 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
   }
   return (
     <>
-      <section className="pagehead">
-        <div className="wrap">
-          <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides' }, { name: g.title }]} />
-          <h1 data-reveal="">{g.title}</h1>
-          <p className="lead" data-reveal="">{g.summary}</p>
-        </div>
-      </section>
+      <PageHero
+        crumbs={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides' }, { name: g.title }]}
+        eyebrow="Landlord guide"
+        title={g.title}
+        subtitle={g.summary}
+      />
       <section className="sec sec--tight">
         <div className="wrap two-col">
           <article className="prose">
@@ -68,10 +67,10 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
             })}
           </article>
           {service && (
-            <aside className="pricebox" style={{ position: 'sticky', top: 90 }} aria-label="Related service">
+            <aside className="pricebox" style={{ position: 'sticky', top: 130 }} aria-label="Related service">
               <div>
                 <span className="lbl">Book this service</span>
-                <span className="mid" style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.75rem', letterSpacing: '-0.03em' }}>
+                <span className="mid">
                   {service.name}
                 </span>
               </div>
@@ -91,12 +90,12 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
           )}
         </div>
       </section>
-      <section className="sec sec--paper2" aria-labelledby="gfaq">
+      <section className="sec sec--light" aria-labelledby="gfaq">
         <div className="wrap">
-          <h2 id="gfaq" className="head" style={{ marginBottom: 16 }}>
+          <h2 id="gfaq" className="sec-title" style={{ marginBottom: 24 }}>
             Quick answers
           </h2>
-          <FaqList faqs={g.faqs} compact />
+          <FaqList faqs={g.faqs} />
         </div>
       </section>
       <CtaBand

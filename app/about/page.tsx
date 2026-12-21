@@ -1,5 +1,4 @@
-import type { CSSProperties } from 'react'
-import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { PageHero } from '@/components/PageHero'
 import { CtaBand } from '@/components/ServiceCta'
 import { pageMeta } from '@/lib/seo'
 import { DELIVERED_BY } from '@/lib/config'
@@ -15,16 +14,16 @@ export const metadata = pageMeta({
 export default function AboutPage() {
   return (
     <>
-      <section className="pagehead">
-        <div className="wrap">
-          <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'About' }]} />
-          <h1 data-reveal="">Services you can price in a minute</h1>
-          <p className="lead" data-reveal="" style={{ '--d': 1 } as CSSProperties}>
-            Landlord Help sells the jobs landlords and agents actually need, one at a time, at a price you can see before
-            you ask.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        crumbs={[{ name: 'Home', href: '/' }, { name: 'About' }]}
+        eyebrow="About Landlord Help"
+        title="Services you can price in a minute"
+        subtitle="Landlord Help sells the jobs landlords and agents actually need, one at a time, at a price you can see before you ask."
+        ctas={[
+          { label: 'See all prices', href: '/pricing' },
+          { label: 'Get a quote', href: '/quote', variant: 'ghost' },
+        ]}
+      />
       <section className="sec sec--tight">
         <div className="wrap">
           <div className="prose">

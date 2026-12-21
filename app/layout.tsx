@@ -1,23 +1,11 @@
 import type { Metadata, Viewport } from 'next'
-import { Albert_Sans, Bricolage_Grotesque } from 'next/font/google'
 import './globals.css'
-import { SiteHeader } from '@/components/SiteHeader'
-import { SiteFooter } from '@/components/SiteFooter'
+import './fonts.css'
+import { Navbar } from '@/components/Navbar'
+import { Footer } from '@/components/Footer'
 import { MotionLayer } from '@/components/MotionLayer'
 import { JsonLd } from '@/components/JsonLd'
 import { SITE_NAME, SITE_TAGLINE, SITE_URL, absoluteUrl } from '@/lib/config'
-
-const display = Bricolage_Grotesque({
-  subsets: ['latin'],
-  variable: '--font-bricolage',
-  display: 'swap',
-  weight: ['500', '700', '800'],
-})
-const text = Albert_Sans({
-  subsets: ['latin'],
-  variable: '--font-albert',
-  display: 'swap',
-})
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -33,7 +21,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0f3328',
+  themeColor: '#0a162f',
   width: 'device-width',
   initialScale: 1,
 }
@@ -49,7 +37,7 @@ const organisation = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={`${display.variable} ${text.variable}`}>
+    <html lang="en-GB">
       <head>
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
@@ -57,9 +45,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="skip">
           Skip to content
         </a>
-        <SiteHeader />
+        <Navbar />
         <main id="main">{children}</main>
-        <SiteFooter />
+        <Footer />
         <MotionLayer />
         <JsonLd data={organisation} />
       </body>

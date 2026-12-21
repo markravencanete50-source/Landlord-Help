@@ -1,5 +1,4 @@
-import type { CSSProperties } from 'react'
-import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { PageHero } from '@/components/PageHero'
 import { ContactForm } from '@/components/ContactForm'
 import { pageMeta } from '@/lib/seo'
 import { CONTACT_PHONE } from '@/lib/config'
@@ -14,17 +13,13 @@ export const metadata = pageMeta({
 export default function ContactPage() {
   return (
     <>
-      <section className="pagehead">
-        <div className="wrap">
-          <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Contact' }]} />
-          <h1 data-reveal="">Contact us</h1>
-          <p className="lead" data-reveal="" style={{ '--d': 1 } as CSSProperties}>
-            Send a message and we will reply. To book a service, use the quote form so we have the property details.
-            {CONTACT_PHONE ? ` You can also call ${CONTACT_PHONE}.` : ''}
-          </p>
-        </div>
-      </section>
-      <section className="sec sec--tight" aria-label="Contact form">
+      <PageHero
+        crumbs={[{ name: 'Home', href: '/' }, { name: 'Contact' }]}
+        eyebrow="Get in touch"
+        title="Contact us"
+        subtitle={`Send a message and we will reply. To book a service, use the quote form so we have the property details.${CONTACT_PHONE ? ` You can also call ${CONTACT_PHONE}.` : ''}`}
+      />
+      <section className="sec sec--light" aria-label="Contact form">
         <div className="wrap">
           <ContactForm />
         </div>

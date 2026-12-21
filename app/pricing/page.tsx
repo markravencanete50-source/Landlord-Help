@@ -1,6 +1,5 @@
 import Link from 'next/link'
-import type { CSSProperties } from 'react'
-import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { PageHero } from '@/components/PageHero'
 import { JsonLd } from '@/components/JsonLd'
 import { PricingTable } from '@/components/PricingTable'
 import { CtaBand } from '@/components/ServiceCta'
@@ -17,17 +16,20 @@ export const metadata = pageMeta({
 export default function PricingPage() {
   return (
     <>
-      <section className="pagehead">
-        <div className="wrap">
-          <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Pricing' }]} />
-          <h1 data-reveal="">Every price in one place</h1>
-          <p className="lead" data-reveal="" style={{ '--d': 1 } as CSSProperties}>
-            Fixed prices for each service. Prices marked &ldquo;from&rdquo; depend on the property, and some services are
-            quoted per case.
-          </p>
-        </div>
-      </section>
-      <section className="sec sec--tight" aria-label="Price table">
+      <PageHero
+        crumbs={[{ name: 'Home', href: '/' }, { name: 'Pricing' }]}
+        eyebrow="Fixed prices"
+        title="Every price in one place"
+        subtitle="Fixed prices for each service. Prices marked &ldquo;from&rdquo; depend on the property, and some services are quoted per case."
+        image="/images/Background_of_the_services.webp"
+        imageAlt="An adviser going through paperwork with two clients"
+        ctas={[
+          { label: 'Get a quote', href: '/quote' },
+          { label: 'Trade account', href: '/trade-account', variant: 'ghost' },
+        ]}
+        float={{ label: 'Choose your view', value: 'Landlord or trade', sub: 'Switch above the table' }}
+      />
+      <section className="sec sec--light" aria-label="Price table">
         <div className="wrap">
           <PricingTable />
           <p className="small soft" style={{ marginTop: 20, maxWidth: '70ch' }}>

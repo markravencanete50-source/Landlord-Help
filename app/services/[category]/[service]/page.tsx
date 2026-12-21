@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import type { CSSProperties } from 'react'
-import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { PageHero } from '@/components/PageHero'
 import { FaqList } from '@/components/FaqList'
 import { JsonLd } from '@/components/JsonLd'
 import { ServicePriceTable } from '@/components/ServicePriceTable'
@@ -69,142 +68,116 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
 
   return (
     <>
-      <section className="pagehead">
-        <div className="wrap">
-          <Breadcrumbs
-            items={[
-              { name: 'Home', href: '/' },
-              { name: 'Services', href: '/services' },
-              { name: cat.short, href: `/services/${cat.id}` },
-              { name: s.short },
-            ]}
-          />
-          <div className="split">
+      <PageHero
+        crumbs={[
+          { name: 'Home', href: '/' },
+          { name: 'Services', href: '/services' },
+          { name: cat.short, href: `/services/${cat.id}` },
+          { name: s.short },
+        ]}
+        eyebrow={cat.title}
+        title={s.name}
+        subtitle={s.tagline}
+        aside={
+          <aside className="pricebox" aria-label="Price">
             <div>
-              <h1 data-reveal="">{s.name}</h1>
-              <p className="lead" data-reveal="" style={{ '--d': 1 } as CSSProperties}>
-                {s.tagline}
-              </p>
+              <span className="lbl">{s.price === null ? 'Price' : 'Landlord price'}</span>
+              <span className="big">{s.price === null ? 'Quote' : headlinePrice(s)}</span>
             </div>
-            <aside className="pricebox" data-reveal="" style={{ '--d': 2 } as CSSProperties} aria-label="Price">
-              <div>
-                <span className="lbl">{s.price === null ? 'Price' : 'Landlord price'}</span>
-                <span className="big">{s.price === null ? 'Quote' : headlinePrice(s)}</span>
+            {s.price !== null && (
+              <div className="trade">
+                <span className="lbl">Trade price for letting agents</span>
+                <span className="mid">
+                  {s.from ? 'from ' : ''}
+                  {formatGBP(tradePrice(s.price))}
+                  {s.unit ? ` ${s.unit}` : ''}
+                </span>
               </div>
+            )}
+            <div className="btn-row">
+              <Link href={quoteHref} className="btn">
+                {s.price === null ? 'Get a quote' : 'Book this service'}
+              </Link>
               {s.price !== null && (
-                <div className="trade">
-                  <span className="lbl">Trade price for letting agents</span>
-                  <span className="mid">
-                    {s.from ? 'from ' : ''}
-                    {formatGBP(tradePrice(s.price))}
-                    {s.unit ? ` ${s.unit}` : ''}
-                  </span>
-                </div>
-              )}
-              <div className="btn-row">
-                <Link href={quoteHref} className="btn">
-                  {s.price === null ? 'Get a quote' : 'Book this service'}
+                <Link href={`/quote?services=${s.id}&audience=agent`} className="btn btn--ghost">
+                  Get a trade quote
                 </Link>
-                {s.price !== null && (
-                  <Link href={`/quote?services=${s.id}&audience=agent`} className="btn btn--ghost">
-                    Get a quote
-                  </Link>
-                )}
+              )}
+            </div>
+          </aside>
+        }
+      />
+
+      <section className="svc-detail" aria-labelledby="what-title">
+        <div className="svc-detail__in">
+          <div className="svc-card" data-reveal="">
+            <div className="as-detail-grid">
+              <div>
+                <h2 id="what-title" className="as-label">
+                  What it is
+                </h2>
+                <p className="as-text">{s.whatItIs}</p>
+                <div className="svc-audience">
+                  <div className="info-card">
+                    <h3>For letting agents</h3>
+                    <p>{s.forAgents}</p>
+                  </div>
+                  <div className="info-card">
+                    <h3>For landlords</h3>
+                    <p>{s.forLandlords}</p>
+                  </div>
+                </div>
+                <h2 className="as-label as-label--next">What&rsquo;s included</h2>
+                <ul className="as-incl">
+                  {s.included.map((i) => (
+                    <li key={i}>{i}</li>
+                  ))}
+                </ul>
               </div>
-            </aside>
-          </div>
-        </div>
-      </section>
-
-      <section className="sec sec--tight" aria-labelledby="what-title">
-        <div className="wrap">
-          <h2 id="what-title" className="head" data-reveal="" style={{ maxWidth: '14ch' }}>
-            What it is
-          </h2>
-          <p className="lead measure" data-reveal="" style={{ marginTop: 24, maxWidth: '60ch' }}>
-            {s.whatItIs}
-          </p>
-          <div className="audience-cols">
-            <div data-reveal="">
-              <h3>For letting agents</h3>
-              <p>{s.forAgents}</p>
+              <div>
+                <ServicePriceTable lines={s.pricing} />
+                <div className="as-know">
+                  <h2 className="as-know__label">Good to know</h2>
+                  <ul>
+                    {s.goodToKnow.map((g) => (
+                      <li key={g}>{g}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
             </div>
-            <div data-reveal="" style={{ '--d': 1 } as CSSProperties}>
-              <h3>For landlords</h3>
-              <p>{s.forLandlords}</p>
+            <div className="as-order">
+              <Link href={quoteHref} className="btn">
+                {s.price === null ? 'Get a quote' : 'Book this service'}
+              </Link>
+              <Link href="/pricing" className="textlink">
+                See all prices
+              </Link>
             </div>
           </div>
-        </div>
-      </section>
 
-      <section className="sec sec--green on-dark" aria-labelledby="inc-title">
-        <div className="wrap two-col">
-          <h2 id="inc-title" className="head" data-reveal="" style={{ maxWidth: '12ch' }}>
-            What is included
-          </h2>
-          <ul className="checks" data-reveal="" style={{ '--d': 1 } as CSSProperties}>
-            {s.included.map((i) => (
-              <li key={i}>{i}</li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="sec" aria-labelledby="price-title">
-        <div className="wrap">
-          <h2 id="price-title" className="head" data-reveal="" style={{ marginBottom: 32 }}>
-            Pricing
-          </h2>
-          <div data-reveal="">
-            <ServicePriceTable lines={s.pricing} />
+          <div className="svc-block" aria-labelledby="faq-title">
+            <h2 id="faq-title">Common questions</h2>
+            <FaqList faqs={s.faqs} />
           </div>
-          <p className="small soft" style={{ marginTop: 16 }}>
-            Prices include VAT where it applies.
-          </p>
+
+          {related.length > 0 && (
+            <div className="svc-block" aria-labelledby="rel-title">
+              <h2 id="rel-title">Often booked with</h2>
+              <ul className="related">
+                {related.map((r) => (
+                  <li key={r.id}>
+                    <Link href={servicePath(r)}>
+                      <span>{r.name}</span>
+                      <span>{headlinePrice(r)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </section>
-
-      <section className="sec sec--paper2" aria-labelledby="good-title">
-        <div className="wrap two-col">
-          <h2 id="good-title" className="head" data-reveal="" style={{ maxWidth: '12ch' }}>
-            Good to know
-          </h2>
-          <ul className="checks" data-reveal="" style={{ '--d': 1 } as CSSProperties}>
-            {s.goodToKnow.map((g) => (
-              <li key={g}>{g}</li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="sec" aria-labelledby="faq-title">
-        <div className="wrap">
-          <h2 id="faq-title" className="head" data-reveal="" style={{ marginBottom: 16 }}>
-            Common questions
-          </h2>
-          <FaqList faqs={s.faqs} compact />
-        </div>
-      </section>
-
-      {related.length > 0 && (
-        <section className="sec sec--tight" aria-labelledby="rel-title">
-          <div className="wrap">
-            <h2 id="rel-title" className="head" data-reveal="" style={{ marginBottom: 28 }}>
-              Often booked with
-            </h2>
-            <ul className="related" data-reveal="">
-              {related.map((r) => (
-                <li key={r.id}>
-                  <Link href={servicePath(r)}>
-                    <span>{r.name}</span>
-                    <span>{headlinePrice(r)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
 
       <CtaBand
         title={s.price === null ? 'Tell us what you need.' : 'Ready to book?'}

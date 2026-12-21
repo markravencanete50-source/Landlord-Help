@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
-import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { PageHero } from '@/components/PageHero'
 import { JsonLd } from '@/components/JsonLd'
 import { CtaBand } from '@/components/ServiceCta'
 import { getService, headlinePrice, servicePath } from '@/lib/services'
@@ -32,62 +32,59 @@ const CHECKLIST: { t: string; d: string; service?: string }[] = [
 export default function ForLandlordsPage() {
   return (
     <>
-      <section className="pagehead">
-        <div className="wrap">
-          <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'For landlords' }]} />
-          <div className="split">
+      <PageHero
+        crumbs={[{ name: 'Home', href: '/' }, { name: 'For landlords' }]}
+        eyebrow="Private landlords"
+        title="What you need before you let"
+        subtitle="A checklist of the legal essentials for a rental property in England, and a fixed price for each job that needs doing."
+        aside={
+          <div className="pricebox">
             <div>
-              <h1 data-reveal="">What you need before you let</h1>
-              <p className="lead" data-reveal="" style={{ '--d': 1 } as CSSProperties}>
-                A checklist of the legal essentials for a rental property in England, and a fixed price for each job
-                that needs doing.
-              </p>
+              <span className="lbl">Management fee</span>
+              <span className="big">None</span>
             </div>
-            <div className="pricebox" data-reveal="" style={{ '--d': 2 } as CSSProperties}>
-              <span className="big" style={{ fontSize: 'clamp(1.75rem, 1.2rem + 2vw, 3rem)' }}>No management fee.</span>
-              <p style={{ margin: 0 }}>
-                You pay only for the services you book. Nothing is taken from your rent, and there is no management
-                agreement.
-              </p>
-              <div className="btn-row">
-                <Link href="/quote?audience=landlord" className="btn">Get a quote</Link>
-              </div>
+            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.7, color: 'rgba(255,255,255,0.75)' }}>
+              You pay only for the services you book. Nothing is taken from your rent, and there is no management agreement.
+            </p>
+            <div className="btn-row">
+              <Link href="/quote?audience=landlord" className="btn">Get a quote</Link>
             </div>
           </div>
-        </div>
-      </section>
+        }
+      />
 
-      <section className="sec sec--tight" aria-labelledby="check-title">
+      <section className="sec sec--light" aria-labelledby="check-title">
         <div className="wrap">
-          <h2 id="check-title" className="head" data-reveal="" style={{ marginBottom: 20 }}>
-            The legal checklist
-          </h2>
+          <div className="sec-head" data-reveal="">
+            <span className="kicker">Checklist</span>
+            <h2 id="check-title" className="sec-title">
+              The legal checklist
+            </h2>
+          </div>
           <p className="review-note">
             General information for England, not legal advice. Rules differ in Wales, Scotland and Northern Ireland and
             can change, so check GOV.UK. (Owner: review before launch.)
           </p>
-          <ul className="cats">
-            {CHECKLIST.map((c) => {
+          <ul className="check-list">
+            {CHECKLIST.map((c, i) => {
               const s = c.service ? getService(c.service) : undefined
               return (
-                <li key={c.t} data-reveal="">
-                  <div>
-                    <h3 style={{ fontSize: 'clamp(1.4rem, 1.1rem + 1vw, 2rem)' }}>{c.t}</h3>
-                    <p className="blurb">{c.d}</p>
+                <li key={c.t} className="check-row" data-reveal="" style={{ '--d': i % 2 } as CSSProperties}>
+                  <span className="check-row__n">{i + 1}</span>
+                  <div className="check-row__main">
+                    <h3>{c.t}</h3>
+                    <p>{c.d}</p>
                   </div>
-                  <div>
+                  <div className="check-row__side">
                     {s ? (
-                      <p style={{ margin: 0 }}>
+                      <>
                         <Link href={servicePath(s)} className="textlink">
                           {s.name}
                         </Link>
-                        <br />
-                        <span className="pr" style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.25rem' }}>
-                          {headlinePrice(s)}
-                        </span>
-                      </p>
+                        <span className="check-row__price">{headlinePrice(s)}</span>
+                      </>
                     ) : (
-                      <p className="soft" style={{ margin: 0 }}>You can arrange this yourself.</p>
+                      <span className="soft small">You can arrange this yourself.</span>
                     )}
                   </div>
                 </li>

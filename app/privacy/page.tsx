@@ -1,4 +1,4 @@
-import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { PageHero } from '@/components/PageHero'
 import { pageMeta } from '@/lib/seo'
 import { SITE_NAME } from '@/lib/config'
 
@@ -12,12 +12,7 @@ export const metadata = pageMeta({
 export default function PrivacyPage() {
   return (
     <>
-      <section className="pagehead">
-        <div className="wrap">
-          <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Privacy' }]} />
-          <h1>Privacy policy</h1>
-        </div>
-      </section>
+      <PageHero crumbs={[{ name: 'Home', href: '/' }, { name: 'Privacy' }]} title="Privacy policy" />
       <section className="sec sec--tight">
         <div className="wrap prose">
           <p className="review-note">

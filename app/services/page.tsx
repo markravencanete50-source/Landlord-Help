@@ -1,9 +1,8 @@
-import Link from 'next/link'
-import type { CSSProperties } from 'react'
-import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { JsonLd } from '@/components/JsonLd'
+import { PageHero } from '@/components/PageHero'
+import { ServiceCatalogue } from '@/components/ServiceCatalogue'
 import { CtaBand } from '@/components/ServiceCta'
-import { CATEGORIES, SERVICES, headlinePrice, servicePath, servicesIn } from '@/lib/services'
+import { CATEGORIES, SERVICES, servicePath } from '@/lib/services'
 import { absoluteUrl } from '@/lib/config'
 import { breadcrumbLd, pageMeta } from '@/lib/seo'
 
@@ -28,41 +27,21 @@ export default function ServicesPage() {
   }
   return (
     <>
-      <section className="pagehead">
-        <div className="wrap">
-          <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Services' }]} />
-          <h1 data-reveal="">Every service, one at a time</h1>
-          <p className="lead" data-reveal="" style={{ '--d': 1 } as CSSProperties}>
-            {SERVICES.length} services in {CATEGORIES.length} groups. Each has its own fixed price and no management fee.
-          </p>
-        </div>
-      </section>
-      <section className="sec sec--tight" aria-label="Services by group">
-        <div className="wrap">
-          <ul className="cats">
-            {CATEGORIES.map((c) => (
-              <li key={c.id} data-reveal="">
-                <div>
-                  <h2 className="head" style={{ fontSize: 'clamp(1.75rem, 1.2rem + 1.6vw, 2.75rem)' }}>
-                    <Link href={`/services/${c.id}`}>{c.title}</Link>
-                  </h2>
-                  <p className="blurb">{c.blurb}</p>
-                </div>
-                <ul>
-                  {servicesIn(c.id).map((s) => (
-                    <li key={s.id}>
-                      <Link href={servicePath(s)}>
-                        <span className="nm">{s.name}</span>
-                        <span className="pr">{headlinePrice(s)}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <PageHero
+        crumbs={[{ name: 'Home', href: '/' }, { name: 'Services' }]}
+        eyebrow="Pay as you go"
+        title="Individual Landlord Services"
+        subtitle={`${SERVICES.length} services in ${CATEGORIES.length} groups. Book any of them on its own, at a fixed price, with no management fee. Prices include VAT where it applies.`}
+        note={'"From" prices are starting rates. The final cost depends on the size and location of the property.'}
+        image="/images/Background_of_the_services.webp"
+        imageAlt="An adviser going through paperwork with two clients"
+        ctas={[
+          { label: 'Get a quote', href: '/quote' },
+          { label: 'See all prices', href: '/pricing', variant: 'ghost' },
+        ]}
+        float={{ label: 'Every price', value: 'Up front', sub: 'Pay only for what you need' }}
+      />
+      <ServiceCatalogue />
       <CtaBand
         title="Not sure what you need?"
         text="Read the guides on gas safety, electrical safety and EPCs, or send us the property details."
