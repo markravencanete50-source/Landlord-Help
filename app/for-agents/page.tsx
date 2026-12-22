@@ -1,11 +1,12 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { PageHero } from '@/components/PageHero'
-import { AudienceLink } from '@/components/AudienceLink'
+import { FaqList } from '@/components/FaqList'
 import { JsonLd } from '@/components/JsonLd'
 import { CtaBand } from '@/components/ServiceCta'
 import { getService, headlinePrice, servicePath } from '@/lib/services'
-import { breadcrumbLd, pageMeta } from '@/lib/seo'
+import { AGENT_FAQS } from '@/lib/faqs'
+import { breadcrumbLd, faqLd, pageMeta } from '@/lib/seo'
 
 export const metadata = pageMeta({
   title: 'Outsourced Landlord Services for Letting Agents | Trade Accounts | Landlord Help',
@@ -85,7 +86,6 @@ export default function ForAgentsPage() {
     <>
       <PageHero
         crumbs={[{ name: 'Home', href: '/' }, { name: 'For agents' }]}
-        eyebrow="Trade accounts for letting agents"
         title="Outsource your lettings jobs"
         subtitle="Fixed prices, branded reports, one invoice. Send us the jobs your team does not have time for."
         image="/images/agents-office-desk.webp"
@@ -94,7 +94,6 @@ export default function ForAgentsPage() {
           { label: 'Open a trade account', href: '/trade-account' },
           { label: 'Get a quote', href: '/quote?audience=agent', variant: 'ghost' },
         ]}
-        float={{ label: 'Trade account', value: 'One invoice', sub: 'Every month, for every job' }}
       />
 
       <section className="sec sec--navy on-dark" aria-labelledby="ben-title">
@@ -138,14 +137,14 @@ export default function ForAgentsPage() {
         <div className="wrap">
           <div className="sec-head" data-reveal="">
             <h2 id="rate-title" className="sec-title">
-              What agents book most
+              Prices for everyday jobs
             </h2>
             <p className="sec-sub">
               Prices marked &ldquo;from&rdquo; depend on the property.
             </p>
           </div>
           <table className="rates">
-            <caption className="sr-only">Prices for popular services</caption>
+            <caption className="sr-only">Prices for everyday services</caption>
             <thead>
               <tr>
                 <th scope="col">Service</th>
@@ -166,9 +165,9 @@ export default function ForAgentsPage() {
               )}
             </tbody>
           </table>
-          <AudienceLink to="agent" href="/services" className="btn btn--outline">
+          <Link href="/services" className="btn btn--outline">
             See all services and prices
-          </AudienceLink>
+          </Link>
         </div>
       </section>
 
@@ -198,12 +197,22 @@ export default function ForAgentsPage() {
         </div>
       </section>
 
+      <section className="sec sec--light" aria-labelledby="agent-faq">
+        <div className="wrap faq-layout">
+          <h2 id="agent-faq" className="sec-title">
+            Questions agents ask
+          </h2>
+          <FaqList faqs={AGENT_FAQS} />
+        </div>
+      </section>
+
       <CtaBand
         title="Send us your first job."
         text="Open a trade account, or send a one-off request and see how it works."
         primary={{ href: '/trade-account', label: 'Open a trade account' }}
         secondary={{ href: '/quote?audience=agent', label: 'Get a quote' }}
       />
+      <JsonLd data={faqLd(AGENT_FAQS)} />
       <JsonLd data={breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'For agents', path: '/for-agents' }])} />
     </>
   )

@@ -14,7 +14,7 @@ export function CtaBand({ title, text, primary, secondary }: {
           <p>{text}</p>
         </div>
         <div className="cta-banner-btns">
-          <Link href={primary.href} className="btn">
+          <Link href={primary.href} className="btn btn--sun">
             {primary.label}
           </Link>
           {secondary && (

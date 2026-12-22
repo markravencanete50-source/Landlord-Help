@@ -5,6 +5,7 @@ import { PageHero } from '@/components/PageHero'
 import { FaqList } from '@/components/FaqList'
 import { Sources } from '@/components/Sources'
 import { REVIEWED_ON } from '@/lib/service-depth'
+import { serviceImage } from '@/lib/service-images'
 import { JsonLd } from '@/components/JsonLd'
 import { CtaBand } from '@/components/ServiceCta'
 import { GUIDES, getGuide } from '@/lib/guides'
@@ -31,6 +32,7 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
   const g = getGuide(slug)
   if (!g) notFound()
   const services = g.serviceIds.map((id) => getService(id)).filter((x): x is NonNullable<typeof x> => Boolean(x))
+  const main = services[0]
   const quoteHref = `/quote?services=${g.serviceIds.join(',')}`
   const path = `/guides/${g.slug}`
   const article = {
@@ -46,9 +48,9 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
     <>
       <PageHero
         crumbs={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides' }, { name: g.title }]}
-        eyebrow="Landlord guide"
         title={g.title}
         subtitle={g.summary}
+        image={main ? serviceImage(main.id, main.category).src : undefined}
       />
       <section className="sec sec--tight">
         <div className="wrap with-aside">

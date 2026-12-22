@@ -17,7 +17,6 @@ export default function QuotePage() {
     <>
       <PageHero
         crumbs={[{ name: 'Home', href: '/' }, { name: 'Get a quote' }]}
-        eyebrow="No payment online"
         title="Get a quote or book a service"
         subtitle={`Tell us what you need and where. We reply to confirm the price and a date. Nothing is charged online.${CONTACT_PHONE ? ` Or call ${CONTACT_PHONE}.` : ''}`}
       />

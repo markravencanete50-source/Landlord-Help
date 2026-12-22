@@ -16,7 +16,6 @@ export default function AboutPage() {
     <>
       <PageHero
         crumbs={[{ name: 'Home', href: '/' }, { name: 'About' }]}
-        eyebrow="About Landlord Help"
         title="Services you can price in a minute"
         subtitle="Landlord Help sells the jobs landlords and agents actually need, one at a time, at a price you can see before you ask."
         ctas={[

@@ -91,7 +91,7 @@ export function ServiceChips({
         </div>
       )}
       <button type="button" className="linkbtn" aria-expanded={all} onClick={() => setAll((v) => !v)}>
-        {all ? 'Show popular services only' : `Show all ${SERVICES.length} services`}
+        {all ? 'Show fewer services' : `Show all ${SERVICES.length} services`}
         {hiddenChosen > 0 ? ` (${hiddenChosen} more chosen)` : ''}
       </button>
       {error && (

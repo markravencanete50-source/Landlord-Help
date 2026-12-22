@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { PageHero } from '@/components/PageHero'
 import { FaqList } from '@/components/FaqList'
+import { serviceImage } from '@/lib/service-images'
 import { JsonLd } from '@/components/JsonLd'
 import { ServicePriceTable } from '@/components/ServicePriceTable'
 import { ServiceRow } from '@/components/ServiceRow'
@@ -108,15 +109,17 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
         ]}
         title={s.name}
         subtitle={s.tagline}
+        image={serviceImage(s.id, cat.id).src}
+        imageAlt={serviceImage(s.id, cat.id).alt}
         aside={
-          <aside className="pricebox" aria-label="Price">
+          <aside className="pricebox pricebox--inline" aria-label="Price">
             <div>
               <span className="lbl">Price</span>
               <span className="big">
                 {headlinePrice(s)}
               </span>
             </div>
-            <Link href={quoteHref} className="btn">
+            <Link href={quoteHref} className="btn btn--sun">
               {bookLabel}
             </Link>
             <p className="pricebox__note">Nothing is charged online. We confirm the price and date first.</p>
@@ -235,7 +238,7 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
         <section className="sec sec--light sec--tight" aria-labelledby="rel-title">
           <div className="wrap">
             <h2 id="rel-title" className="sec-title sec-title--sm">
-              Often booked with
+              Goes well with
             </h2>
             <ul className="plist">
               {related.map((r) => (

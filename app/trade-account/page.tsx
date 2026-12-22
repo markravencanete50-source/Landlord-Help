@@ -15,7 +15,6 @@ export default function TradeAccountPage() {
     <>
       <PageHero
         crumbs={[{ name: 'Home', href: '/' }, { name: 'For agents', href: '/for-agents' }, { name: 'Trade account' }]}
-        eyebrow="For letting and estate agents"
         title="Open a trade account"
         subtitle="Tell us about your agency and the jobs you want to outsource. We will be in touch to set up your account."
       />

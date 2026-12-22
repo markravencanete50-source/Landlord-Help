@@ -71,7 +71,6 @@ export function Navbar() {
           <span className="lh-nav__logo-top">
             Landlord <em>Help</em>
           </span>
-          <span className="lh-nav__logo-sub">Landlord services</span>
         </Link>
 
         <button

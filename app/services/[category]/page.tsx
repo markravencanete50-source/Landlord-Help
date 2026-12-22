@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { CATEGORY_DEPTH } from '@/lib/service-depth'
 import { ServiceRow } from '@/components/ServiceRow'
 import { PageHero } from '@/components/PageHero'
+import { CATEGORY_IMAGE } from '@/lib/category-images'
 import { JsonLd } from '@/components/JsonLd'
 import { CtaBand } from '@/components/ServiceCta'
 import { CATEGORIES, getCategory, getService, servicePath, servicesIn } from '@/lib/services'
@@ -45,6 +46,7 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
         crumbs={[{ name: 'Home', href: '/' }, { name: 'Services', href: '/services' }, { name: c.short }]}
         title={c.title}
         subtitle={c.blurb}
+        image={CATEGORY_IMAGE[c.id]}
       />
       <section className="sec sec--light sec--tight" aria-label={`${c.title} services`}>
         <div className="wrap">

@@ -38,15 +38,8 @@ function Column({ head, links }: { head: string; links: FooterLink[] }) {
 export function Footer() {
   return (
     <footer className="lh-ft">
-      <div className="lh-ft__glow" aria-hidden="true" />
       <div className="lh-ft__inner">
         <div className="lh-ft__brand">
-          <div className="lh-ft__word">
-            <span>
-              Landlord <em>Help</em>
-            </span>
-            <span className="lh-ft__word-sub">Landlord services</span>
-          </div>
           <p className="lh-ft__tag">
             Landlord services sold one at a time, at fixed prices, for letting agents and private landlords in the UK.
           </p>
@@ -74,6 +67,9 @@ export function Footer() {
         </nav>
       </div>
 
+      <div className="lh-ft__word" aria-hidden="true">
+        Landlord <em>Help</em>
+      </div>
       <div className="lh-ft__bar">
         <span>
           &copy; {new Date().getFullYear()} {SITE_NAME}. All rights reserved.

@@ -896,8 +896,6 @@ export function servicePath(service: Service): string {
   return `/services/${service.category}/${service.id}`
 }
 
-export const POPULAR_SERVICES = SERVICES.filter((s) => s.popular)
-
 /** True when the headline price is only a starting point: a "from" price, or one with extras added on top. */
 export function startsAt(service: Service): boolean {
   return Boolean(service.from) || service.pricing.some((l) => l.mode === 'add')

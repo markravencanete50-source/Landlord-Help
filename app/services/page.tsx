@@ -30,6 +30,8 @@ export default function ServicesPage() {
       <PageHero
         crumbs={[{ name: 'Home', href: '/' }, { name: 'Services and prices' }]}
         title="Services and prices"
+        image="/images/hero-uk-terraced-street.webp"
+        imageAlt="A street of brick terraced houses with bay windows"
         subtitle={`${SERVICES.length} landlord services, each priced on its own. Prices marked “from” depend on the size and location of the property.`}
       />
       <ServiceCatalogue />

@@ -35,7 +35,6 @@ export default function ForLandlordsPage() {
     <>
       <PageHero
         crumbs={[{ name: 'Home', href: '/' }, { name: 'For landlords' }]}
-        eyebrow="Private landlords"
         title="What you need before you let"
         subtitle="A checklist of the legal essentials for a rental property in England, and a fixed price for each job that needs doing."
         aside={

@@ -17,7 +17,6 @@ export default function GuidesPage() {
     <>
       <PageHero
         crumbs={[{ name: 'Home', href: '/' }, { name: 'Guides' }]}
-        eyebrow="Landlord guides"
         title="Guides for landlords and agents"
         subtitle="The rules that affect your property, in plain English, checked against official sources."
       />

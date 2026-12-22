@@ -15,7 +15,6 @@ export default function ContactPage() {
     <>
       <PageHero
         crumbs={[{ name: 'Home', href: '/' }, { name: 'Contact' }]}
-        eyebrow="Get in touch"
         title="Contact us"
         subtitle={`Send a message and we will reply. To book a service, use the quote form so we have the property details.${CONTACT_PHONE ? ` You can also call ${CONTACT_PHONE}.` : ''}`}
       />

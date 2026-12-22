@@ -1,5 +1,4 @@
-// Home page questions, one set per audience. Both sets are rendered in the HTML and the
-// visitor's choice (data-audience on <html>) decides which one is visible.
+// Landlord questions show on the home page, agent questions on the page for agents.
 // Answers only repeat what the service data (lib/services.ts) and config already state.
 
 import type { Faq } from './services'
@@ -65,9 +64,3 @@ export const LANDLORD_FAQS: Faq[] = [
     a: 'Enter the property postcode on the quote form and we will confirm whether we can cover it. Legal information on this site is written for England unless stated.',
   },
 ]
-
-/** Union of both sets for the FAQPage JSON-LD, deduplicated by question. */
-export function allFaqs(): Faq[] {
-  const seen = new Set<string>()
-  return [...LANDLORD_FAQS, ...AGENT_FAQS].filter((f) => (seen.has(f.q) ? false : (seen.add(f.q), true)))
-}
