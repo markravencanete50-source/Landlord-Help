@@ -110,7 +110,7 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
             <Link href={quoteHref} className="btn">
               Request an estimate
             </Link>
-            <p className="pricebox__note">Nothing is charged online. We confirm the price and date first.</p>
+            <p className="pricebox__note">See your total before you order. We confirm the date with you before any work starts.</p>
           </aside>
         </div>
       </section>

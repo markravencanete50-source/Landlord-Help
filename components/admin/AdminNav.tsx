@@ -9,7 +9,7 @@ export type NavCounts = Partial<Record<string, number>>
 // Same shape as the House of Lettings menu: the daily screens first, then groups.
 const GROUPS: { title: string; items: [href: string, label: string][] }[] = [
   { title: '', items: [['/admin', 'Today'], ['/admin/pipeline', 'Pipeline']] },
-  { title: 'Sales', items: [['/admin/orders', 'Orders'], ['/admin/messages', 'Messages'], ['/admin/trade', 'Trade accounts'], ['/admin/visits', 'Visits']] },
+  { title: 'Sales', items: [['/admin/orders', 'Orders'], ['/admin/messages', 'Messages'], ['/admin/trade', 'Trade accounts'], ['/admin/visits', 'Visits'], ['/admin/payments', 'Payments']] },
   { title: 'Customers', items: [['/admin/contacts', 'All contacts'], ['/admin/contacts?show=landlord', 'Landlords'], ['/admin/contacts?show=agent', 'Agents'], ['/admin/follow-ups', 'Follow-ups']] },
   { title: 'Business', items: [['/admin/reports', 'Reports']] },
 ]

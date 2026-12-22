@@ -93,7 +93,7 @@ export default function Home() {
             </li>
             <li>
               <h3>Agree</h3>
-              <p>We confirm the exact price and date. Nothing is charged online.</p>
+              <p>You see the total before you order, and we confirm the date with you.</p>
             </li>
             <li>
               <h3>Done</h3>

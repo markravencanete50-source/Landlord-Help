@@ -40,6 +40,10 @@ export default function PrivacyPage() {
             The House of Lettings team and the engineers, assessors and clerks who carry out your job, and service
             providers that help us run the website, store enquiries and send email. We do not sell your data.
           </p>
+          <p>
+            If you pay by card, Stripe takes the payment and receives your email address, the property postcode and what you
+            ordered. Your card number goes to Stripe only. We keep a record of the amount and whether it was paid.
+          </p>
           <h2>How long we keep it</h2>
           <p>We keep enquiry details for as long as needed to deal with your request and for a reasonable period afterwards.</p>
           <h2>Your rights</h2>

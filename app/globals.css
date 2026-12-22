@@ -484,6 +484,15 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 /* quote: steps and running estimate */
 .quote { display: grid; gap: 28px; align-items: start; }
 @media (min-width: 960px) { .quote { grid-template-columns: minmax(0, 1fr) 320px; gap: 36px; } }
+/* Questions that change the price, and the choice of how to pay */
+.priceq { padding-top: 6px; }
+.priceq__n { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 15px; }
+.priceq__n label { font-weight: 400; line-height: 1.4; }
+.priceq__n .p { display: block; margin: 0; font-size: 14px; font-weight: 600; color: var(--price-green-ink); }
+.priceq__n .input { width: 104px; flex: none; }
+.payways .chip { align-items: flex-start; padding: 14px; }
+.payways small { display: block; font-weight: 400; margin-top: 2px; font-size: 14px; color: var(--muted); }
+.hint-line a { color: var(--logo-blue); text-decoration: underline; text-underline-offset: 3px; }
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .steps li { border-top: 4px solid #d8e0ec; padding-top: 6px; font-size: 14px; font-weight: 600; color: var(--muted); }
 .steps li.is-done, .steps li[aria-current] { border-top-color: var(--blue); }
@@ -503,6 +512,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .qsum__more { display: grid; gap: 12px; margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.18); font-size: 14px; line-height: 1.55; color: #d3deef; }
 .qsum__more ul { display: grid; gap: 8px; }
 .qsum__more li { display: flex; justify-content: space-between; gap: 14px; color: #fff; }
+.qsum__more small { display: block; font-size: 13px; font-weight: 400; color: #bcd0ee; }
 .qsum__more li span:last-child { text-align: right; font-weight: 600; }
 @media (min-width: 960px) { .qsum { position: sticky; top: calc(var(--nav-h) + 24px); } }
 @media (max-width: 959px) {

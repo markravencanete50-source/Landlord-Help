@@ -10,7 +10,7 @@ export const AGENT_FAQS: Faq[] = [
   },
   {
     q: 'What do agents pay, and how am I invoiced?',
-    a: 'Agents pay the prices shown on the services and prices page. Trade accounts get one invoice a month for the jobs done across your portfolio, instead of paying job by job. Nothing is charged online.',
+    a: 'Agents pay the prices shown on the services and prices page. Trade accounts get one invoice a month for the jobs done across your portfolio, instead of paying job by job.',
   },
   {
     q: 'Can I book many properties or jobs in one request?',
@@ -45,7 +45,7 @@ export const LANDLORD_FAQS: Faq[] = [
   },
   {
     q: 'How does booking work, and when do I pay?',
-    a: 'Send an estimate request with the services, the property and your preferred date. Our team confirms the exact price and the date with you before anything is booked. You pay nothing online, and payment is agreed with you when the price and date are confirmed.',
+    a: 'Choose the services, add the property and answer a few short questions, and the form shows your total. Where the form offers card payment you can pay straight away. Otherwise send it as a request, and payment is agreed when we confirm the price. Either way, we confirm the date with you before any work starts.',
   },
   {
     q: 'Do I need to be at the property?',
@@ -57,7 +57,7 @@ export const LANDLORD_FAQS: Faq[] = [
   },
   {
     q: 'Are the prices final?',
-    a: 'Prices marked "from" depend on the size and location of the property, and some services are priced per case. We confirm the exact price with you before you commit.',
+    a: 'Prices marked "from" depend on the size and location of the property, and some services are priced per case. If the price needs to change, we tell you before any work starts.',
   },
   {
     q: 'Which parts of the UK do you cover?',

@@ -68,11 +68,31 @@ export async function signIn(emailRaw: string, password: string): Promise<'ok' |
   return 'ok'
 }
 
+// ---- trying out card payments with a Stripe test key. The admin cookie is only sent to /admin, so the order form needs its own.
+const TRY = 'lh_try'
+
+export async function startTrying(): Promise<void> {
+  const exp = String(Date.now() + 2 * 3600_000)
+  const jar = await cookies()
+  jar.set(TRY, `${exp}.${sign(`try|${exp}`)}`, {
+    httpOnly: true, secure: process.env.NODE_ENV === 'production' && !process.env.FIRESTORE_EMULATOR_HOST, sameSite: 'lax', path: '/', maxAge: 2 * 3600,
+  })
+}
+
+export async function isTrying(): Promise<boolean> {
+  const [exp, mac] = ((await cookies()).get(TRY)?.value ?? '').split('.')
+  if (!exp || !mac || !(Number(exp) > Date.now())) return false
+  const want = Buffer.from(sign(`try|${exp}`))
+  const got = Buffer.from(mac)
+  return got.length === want.length && timingSafeEqual(got, want)
+}
+
 export async function signOut(): Promise<void> {
   const me = await currentAdmin()
   if (me) await db().collection('admins').doc(me.email).update({ signedOutAt: Date.now() })
   const jar = await cookies()
   jar.set(COOKIE, '', { path: '/admin', maxAge: 0 })
+  jar.set(TRY, '', { path: '/', maxAge: 0 })
 }
 
 export const currentAdmin = cache(async (): Promise<Admin | null> => {

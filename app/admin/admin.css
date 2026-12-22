@@ -204,3 +204,10 @@ body:has(.adm) { padding-top: 0; background: #f4f6fa; }
   .adm-bars li { grid-template-columns: minmax(0, 1fr) 32px; grid-template-areas: 'name n' 'bar bar'; gap: 6px 14px; }
   .adm-stages { flex-wrap: wrap; }
 }
+
+/* Card payments */
+.adm-pay { background: #e6ebf3; color: #33415c; }
+.adm-pay--paid { background: #d9f2e1; color: #14532d; }
+.adm-pay--expired, .adm-pay--failed { background: #fdf0cf; color: #6d4a00; }
+.adm-pay--refunded, .adm-pay--part-refunded { background: #fbe3e1; color: #6b110d; }
+.adm-lines small { display: block; font-size: 14px; }

@@ -1,9 +1,13 @@
 // Shared rules for the admin: order stages, next steps, renewals and offers. Safe for client and server.
 import { getService } from './services'
 import type { Service } from './services'
+import type { OrderLine } from './order-price'
 
 export type OrderKind = 'order' | 'trade' | 'message'
 export type OrderStatus = 'new' | 'quoted' | 'booked' | 'report' | 'contacted' | 'done' | 'cancelled'
+
+/** Card payment. Missing on orders sent as a request. 'test' moved no money. */
+export type Payment = 'waiting' | 'paid' | 'failed' | 'expired' | 'refunded' | 'part-refunded' | 'test'
 
 export type OrderProperty = { postcode: string; address: string; bedrooms: string }
 
@@ -24,6 +28,15 @@ export type Order = {
   preferredDate: string
   notes: string
   estimate: number | null
+  /** What the website worked out, service by service. Missing on orders added by hand and older ones. */
+  lines?: OrderLine[]
+  payment?: Payment
+  amountPaid?: number
+  amountRefunded?: number
+  paidAt?: string
+  stripeSession?: string
+  stripePayment?: string
+  extraPayments?: string[]
   agreedPrice: number | null
   visitDate: string
   status: OrderStatus
@@ -102,6 +115,19 @@ export function stageOf(kind: OrderKind, status: OrderStatus): Stage {
 }
 
 export const isOpen = (o: Pick<Order, 'status'>) => o.status !== 'done' && o.status !== 'cancelled'
+
+export const PAYMENT_LABEL: Record<Payment, string> = {
+  waiting: 'Not paid yet',
+  paid: 'Paid by card',
+  failed: 'Payment did not open',
+  expired: 'Payment not finished',
+  refunded: 'Refunded',
+  'part-refunded': 'Part refunded',
+  test: 'Test payment',
+}
+
+/** Money kept from card payments, after refunds. */
+export const cardMoney = (o: Pick<Order, 'amountPaid' | 'amountRefunded'>) => (o.amountPaid ?? 0) - (o.amountRefunded ?? 0)
 
 export const KIND_LABEL: Record<OrderKind, string> = { order: 'Order', trade: 'Trade account', message: 'Message' }
 

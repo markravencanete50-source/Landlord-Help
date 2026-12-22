@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { finishFollowUpAction, moveFollowUpAction } from '@/app/admin/actions'
-import { KIND_LABEL, showDay, stageOf, today } from '@/lib/crm'
+import { KIND_LABEL, PAYMENT_LABEL, showDay, stageOf, today } from '@/lib/crm'
 import type { FollowUp, Order } from '@/lib/crm'
 import { formatGBP } from '@/lib/pricing'
 import { getService } from '@/lib/services'
@@ -9,6 +9,10 @@ import { SubmitButton } from './SubmitButton'
 
 export function StatusTag({ order }: { order: Pick<Order, 'kind' | 'status'> }) {
   return <span className={`adm-tag adm-tag--${order.status}`}>{stageOf(order.kind, order.status).label}</span>
+}
+
+export function PaymentTag({ order }: { order: Pick<Order, 'payment'> }) {
+  return order.payment ? <span className={`adm-tag adm-pay adm-pay--${order.payment}`}>{PAYMENT_LABEL[order.payment]}</span> : null
 }
 
 export function Due({ day }: { day: string }) {
@@ -58,7 +62,7 @@ export function FollowUpItem({ f, showContact = false }: { f: FollowUp; showCont
 
 export const placeOf = (o: Order) => (o.properties[0] ? `${o.properties[0].postcode}${o.properties.length > 1 ? ` and ${o.properties.length - 1} more` : ''}` : '')
 
-export const priceOf = (o: Order) => (o.agreedPrice !== null ? formatGBP(o.agreedPrice) : o.estimate !== null ? `from ${formatGBP(o.estimate)}` : '')
+export const priceOf = (o: Order) => (o.agreedPrice !== null ? formatGBP(o.agreedPrice) : o.estimate !== null ? `${o.lines?.length && !o.lines.some((l) => l.from) ? '' : 'from '}${formatGBP(o.estimate)}` : '')
 
 export function PageHead({ title, sub, children }: { title: ReactNode; sub?: ReactNode; children?: ReactNode }) {
   return (
@@ -140,7 +144,7 @@ export function OrderTable({ orders, kind = 'order' }: { orders: Order[]; kind?:
               </td>
               <td data-label={kind === 'message' ? 'Message' : 'Services'}>{o.kind === 'message' ? `${o.notes.slice(0, 90)}${o.notes.length > 90 ? '...' : ''}` : serviceNames(o.services) || 'None chosen'}</td>
               {jobs && <td data-label="Property" className="is-num">{placeOf(o)}</td>}
-              {jobs && <td data-label="Price" className="is-num">{priceOf(o)}</td>}
+              {jobs && <td data-label="Price" className="is-num">{priceOf(o)} <PaymentTag order={o} /></td>}
               <td data-label="Stage">
                 <StatusTag order={o} />
               </td>

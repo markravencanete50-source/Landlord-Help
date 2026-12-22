@@ -9,12 +9,12 @@ import { dbConfigured } from './db'
  * Takes in a website form: saves it for the admin, then emails the team. Either one is enough for the visitor to be
  * told it was sent, so an email problem never loses an order (and the other way round).
  */
-export async function takeIn(order: NewOrder, mail: Parameters<typeof sendLead>[0]): Promise<{ ok: boolean; number: string }> {
+export async function takeIn(order: NewOrder, mail: Parameters<typeof sendLead>[0], existing?: { id: string; number: string } | null): Promise<{ ok: boolean; number: string }> {
   let number = ''
   let rows = mail.rows
   if (dbConfigured()) {
     try {
-      const saved = await saveOrder(order)
+      const saved = existing ?? (await saveOrder(order))
       number = saved.number
       rows = [['Order', number], ['Open it', absoluteUrl(`/admin/orders/${saved.id}`)], ...rows]
     } catch (e) {

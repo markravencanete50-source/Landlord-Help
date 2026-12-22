@@ -17,16 +17,21 @@ export default function TermsPage() {
         <div className="wrap prose">
           <h2>Requests and bookings</h2>
           <p>
-            Submitting an estimate request or booking form is a request, not a contract. A booking is made when {SITE_NAME}{' '}
-            confirms the service, the price and the date with you.
+            Sending an estimate request is a request, not a contract. A booking is made when {SITE_NAME} confirms the
+            service, the price and the date with you, including when you have paid by card.
           </p>
           <h2>Prices</h2>
           <p>
             Prices shown on the website are guides. Prices marked &ldquo;from&rdquo; depend on the property, and some
-            services are priced per case. The price we confirm with you is the price that applies.
+            services are priced per case. The price we confirm with you is the price that applies. If it differs from what you
+            have paid, we tell you before any work starts, and you can cancel for a full refund if you do not agree.
           </p>
           <h2>Payment</h2>
-          <p>No payment is taken on this website. Payment terms are agreed when a booking is confirmed.</p>
+          <p>
+            Where the order form offers it, you can pay by card on a secure page run by Stripe. We never see or store your
+            card number. If we cannot carry out a service you have paid for, we refund it to the same card. For everything
+            else, payment terms are agreed when a booking is confirmed.
+          </p>
           <h2>Access and cancellations</h2>
           <p>You must provide safe access to the property on the agreed date.</p>
           <h2>Our services</h2>

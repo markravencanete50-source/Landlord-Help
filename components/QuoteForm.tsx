@@ -4,11 +4,16 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Field, MarketingChoice, FormStatus, ServiceChips, describedBy } from './formParts'
+import { PriceQuestions } from './PriceQuestions'
 import { QuoteSummary } from './QuoteSummary'
 import { SEND_FAILED_MESSAGE } from '@/lib/config'
 import { SERVICES } from '@/lib/services'
 import { MAX_PROPERTIES, parseQuote, type FieldErrors } from '@/lib/validation'
 import { setAudience, useAudience } from '@/lib/audience'
+import { clearDraft, readDraft, saveDraft } from '@/lib/order-draft'
+import { needsBedrooms, priceOrder } from '@/lib/order-price'
+import type { Options } from '@/lib/order-price'
+import { formatGBP } from '@/lib/pricing'
 
 const IDS = SERVICES.map((s) => s.id)
 
@@ -25,11 +30,16 @@ function stepOf(key: string): number {
   return key.startsWith('properties') ? 1 : 2
 }
 
-type PropRow = { key: number; postcode: string; address: string; bedrooms: string }
+type PropRow = { key: number; postcode: string; address: string; bedrooms: string; options: Options }
+type Draft = { services: string[]; props: PropRow[]; values: Record<string, string>; consent: boolean; marketing: boolean; orderId: string }
 
 export function QuoteForm() {
   const sp = useSearchParams()
-  const [services, setServices] = useState<string[]>(() => initialServices(sp))
+  // Only after coming back from the payment page without paying.
+  const cancelled = sp.get('cancelled') === '1'
+  const [draft] = useState(() => (cancelled ? readDraft<Draft>() : null))
+  const [orderId, setOrderId] = useState(draft?.orderId ?? '')
+  const [services, setServices] = useState<string[]>(() => draft?.services ?? initialServices(sp))
   // The site-wide choice (also set by the switch in the header areas) drives the form mode.
   const audience = useAudience()
   const queryAudience = sp.get('audience')
@@ -37,7 +47,7 @@ export function QuoteForm() {
     if (queryAudience === 'agent' || queryAudience === 'landlord') setAudience(queryAudience)
   }, [queryAudience])
   // Someone who arrives having picked a service goes straight to the property step.
-  const [step, setStep] = useState(() => (initialServices(sp).length > 0 ? 1 : 0))
+  const [step, setStep] = useState(() => (draft ? 2 : initialServices(sp).length > 0 ? 1 : 0))
   const headingRef = useRef<HTMLHeadingElement>(null)
   const doneRef = useRef<HTMLDivElement>(null)
   const moved = useRef(false)
@@ -54,10 +64,10 @@ export function QuoteForm() {
   useEffect(() => {
     if (moved.current) headingRef.current?.focus()
   }, [step])
-  const [nextKey, setNextKey] = useState(1)
-  const [props, setProps] = useState<PropRow[]>([
-    { key: 0, postcode: (sp.get('postcode') || '').slice(0, 9), address: '', bedrooms: '' },
-  ])
+  const [nextKey, setNextKey] = useState(() => 1 + Math.max(0, ...(draft?.props ?? []).map((p) => p.key)))
+  const [props, setProps] = useState<PropRow[]>(
+    () => draft?.props ?? [{ key: 0, postcode: (sp.get('postcode') || '').slice(0, 9), address: '', bedrooms: '', options: {} }],
+  )
   const [values, setValues] = useState({
     name: '',
     company: '',
@@ -68,12 +78,30 @@ export function QuoteForm() {
     date: '',
     notes: '',
     website: '',
+    ...draft?.values,
   })
-  const [consent, setConsent] = useState(false)
-  const [marketing, setMarketing] = useState(false)
+  const [consent, setConsent] = useState(draft?.consent ?? false)
+  const [marketing, setMarketing] = useState(draft?.marketing ?? false)
   const [errors, setErrors] = useState<FieldErrors>({})
-  const [status, setStatus] = useState<'idle' | 'sending' | 'ok' | 'error'>('idle')
-  const [message, setMessage] = useState('')
+  const [status, setStatus] = useState<'idle' | 'sending' | 'ok' | 'error'>(draft ? 'error' : 'idle')
+  const [message, setMessage] = useState(draft ? 'Your card payment was not finished and nothing was charged. Try again, or send it as a request.' : '')
+
+  const [card, setCard] = useState({ card: false, test: false })
+  const [byCard, setByCard] = useState(true)
+  useEffect(() => {
+    fetch('/api/payments')
+      .then((r) => r.json())
+      .then((c) => setCard({ card: c.card === true, test: c.test === true }))
+      .catch(() => {}) // They can still send a request.
+    // The browser's Back button can bring this page back exactly as it was left, half way through sending.
+    const back = (e: PageTransitionEvent) => e.persisted && setStatus('idle')
+    window.addEventListener('pageshow', back)
+    return () => window.removeEventListener('pageshow', back)
+  }, [])
+  const shown = audience === 'agent' ? props : props.slice(0, 1)
+  const price = priceOrder(services, shown)
+  const canPay = card.card && price.total > 0 && price.onRequest.length === 0
+  const paying = canPay && byCard
 
   // A message disappears as soon as its field is edited; it is checked again on the next submit.
   const clearError = (key: string) =>
@@ -87,9 +115,11 @@ export function QuoteForm() {
     setProps((rows) => rows.map((r) => (r.key === key ? { ...r, [k]: e.target.value } : r)))
     clearError(`properties.${props.findIndex((r) => r.key === key)}.${k}`)
   }
+  const setOption = (key: number) => (k: string, n: number) =>
+    setProps((rows) => rows.map((r) => (r.key === key ? { ...r, options: { ...r.options, [k]: n } } : r)))
   const addProperty = () => {
     setProps((rows) =>
-      rows.length >= MAX_PROPERTIES ? rows : [...rows, { key: nextKey, postcode: '', address: '', bedrooms: '' }],
+      rows.length >= MAX_PROPERTIES ? rows : [...rows, { key: nextKey, postcode: '', address: '', bedrooms: '', options: {} }],
     )
     setNextKey((n) => n + 1)
   }
@@ -107,14 +137,15 @@ export function QuoteForm() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const shown = audience === 'agent' ? props : props.slice(0, 1)
     const payload = {
       ...values,
-      properties: shown.map(({ postcode, address, bedrooms }) => ({ postcode, address, bedrooms })),
+      properties: shown.map(({ postcode, address, bedrooms, options }) => ({ postcode, address, bedrooms, options })),
       services,
       audience,
       consent,
       marketing,
+      ...(orderId ? { retry: orderId } : {}),
+      ...(paying ? { pay: true, expectedTotal: price.total } : {}),
     }
     const { errors: clientErrors } = parseQuote(payload, IDS)
     const last = STEPS.length - 1
@@ -139,8 +170,17 @@ export function QuoteForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       })
-      const json = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; errors?: FieldErrors }
-      if (res.ok && json.ok) {
+      const json = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; errors?: FieldErrors; payUrl?: string; orderId?: string }
+      if (paying && res.ok && json.payUrl) {
+        // Coming back from Stripe, by its link or the Back button, finds the form filled in and the same order.
+        saveDraft({ services, props, values, consent, marketing, orderId: json.orderId ?? '' } satisfies Draft)
+        setOrderId(json.orderId ?? '')
+        window.history.replaceState(null, '', '/quote?cancelled=1')
+        window.location.assign(json.payUrl)
+        return
+      }
+      if (!paying && res.ok && json.ok) {
+        clearDraft()
         setStatus('ok')
         return
       }
@@ -201,7 +241,7 @@ export function QuoteForm() {
             [
               'What do you need?',
               audience === 'agent' ? 'Which properties?' : 'Which property?',
-              'Where do we send the price?',
+              'Your details',
             ][step]
           }
         </h2>
@@ -244,7 +284,7 @@ export function QuoteForm() {
 
         {step === 1 && (
           <>
-            {(audience === 'agent' ? props : props.slice(0, 1)).map((p, i) => {
+            {shown.map((p, i) => {
               const ek = (f: string) => errors[`properties.${i}.${f}`]
               const pid = `q-p${p.key}`
               return (
@@ -283,7 +323,7 @@ export function QuoteForm() {
                         aria-describedby={describedBy(`${pid}-postcode`, ek('postcode'))}
                       />
                     </Field>
-                    <Field id={`${pid}-bedrooms`} label="Bedrooms (optional)" error={ek('bedrooms')}>
+                    <Field id={`${pid}-bedrooms`} label={needsBedrooms(services) ? 'Bedrooms' : 'Bedrooms (optional)'} error={ek('bedrooms')}>
                       <input
                         id={`${pid}-bedrooms`}
                         inputMode="numeric"
@@ -312,6 +352,7 @@ export function QuoteForm() {
                       aria-describedby={describedBy(`${pid}-address`, ek('address'), 'x')}
                     />
                   </Field>
+                  <PriceQuestions id={pid} services={services} options={p.options} onChange={setOption(p.key)} />
                 </div>
               )
             })}
@@ -481,6 +522,28 @@ export function QuoteForm() {
         )}
 
         {step === 2 && <MarketingChoice checked={marketing} onChange={setMarketing} />}
+        {step === 2 && canPay && (
+          <fieldset className="field">
+            <legend>How would you like to go ahead?</legend>
+            <div className="radios payways">
+              <label className="chip">
+                <input type="radio" name="payway" checked={byCard} onChange={() => setByCard(true)} />
+                <span>
+                  <strong>Pay {formatGBP(price.total)} by card</strong>
+                  <small>On Stripe&rsquo;s secure page. We then confirm the date with you.</small>
+                </span>
+              </label>
+              <label className="chip">
+                <input type="radio" name="payway" checked={!byCard} onChange={() => setByCard(false)} />
+                <span>
+                  <strong>Send a request first</strong>
+                  <small>We confirm the price and date. Nothing to pay now.</small>
+                </span>
+              </label>
+            </div>
+            {card.test && <p className="hint-line">Test mode, only you can see this. Use card 4242 4242 4242 4242 with any future date. No money moves.</p>}
+          </fieldset>
+        )}
         <FormStatus status={status} message={message} errors={errors} />
 
         <div className="form__nav">
@@ -495,16 +558,26 @@ export function QuoteForm() {
             </button>
           )}
           <button type="submit" className="btn" disabled={status === 'sending'}>
-            {step < STEPS.length - 1 ? 'Continue' : status === 'sending' ? 'Sending...' : 'Send request'}
+            {step < STEPS.length - 1 ? 'Continue' : status === 'sending' ? (paying ? 'Opening payment...' : 'Sending...') : paying ? `Pay ${formatGBP(price.total)}` : 'Send request'}
           </button>
         </div>
         {step === STEPS.length - 1 && (
           <p className="hint-line">
-            This is a request, not a payment. We confirm the price and date with you before anything is booked.
+            {paying ? (
+              <>
+                By paying you agree to the{' '}
+                <Link href="/terms" target="_blank">
+                  terms
+                </Link>
+                . Your card details go to Stripe and never reach this website.
+              </>
+            ) : (
+              'This is a request, not a payment. We confirm the price and date with you before anything is booked.'
+            )}
           </p>
         )}
       </form>
-      <QuoteSummary services={services} properties={audience === 'agent' ? props.length : 1} />
+      <QuoteSummary services={services} properties={shown.length} price={price} />
     </div>
   )
 }

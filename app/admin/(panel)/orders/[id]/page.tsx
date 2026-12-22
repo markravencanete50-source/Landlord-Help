@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { noteAction, orderAction, statusAction } from '@/app/admin/actions'
-import { PageHead, StatusTag } from '@/components/admin/parts'
+import { PageHead, PaymentTag, StatusTag, priceOf } from '@/components/admin/parts'
 import { SubmitButton } from '@/components/admin/SubmitButton'
 import { KIND_LABEL, showDay, showTime, stagesFor } from '@/lib/crm'
 import { formatGBP } from '@/lib/pricing'
@@ -20,7 +20,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const stages = stagesFor(o.kind)
   const main = stages.filter((s) => s.id !== 'cancelled')
   const at = main.findIndex((s) => s.id === o.status)
-  const next = at >= 0 ? main[at + 1] : undefined
+  // Someone who has paid already knows the price, so their order goes straight to booked.
+  const next = at < 0 ? undefined : o.payment === 'paid' && o.status === 'new' ? main.find((s) => s.id === 'booked') : main[at + 1]
   const history = (person?.activity ?? []).filter((a) => a.orderId === o.id)
   return (
     <>
@@ -30,7 +31,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       <PageHead
         title={
           <>
-            {o.number} {o.name} <StatusTag order={o} />
+            {o.number} {o.name} <StatusTag order={o} /> <PaymentTag order={o} />
           </>
         }
         sub={`${KIND_LABEL[o.kind]} received ${showTime(o.createdAt)}`}
@@ -106,7 +107,16 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             <section className="adm-box">
               <h2>{o.kind === 'trade' ? 'Services they are interested in' : 'Services'}</h2>
               <ul className="adm-lines">
-                {o.services.map((s) => {
+                {(o.lines ?? []).map((l) => (
+                  <li key={`${l.property}-${l.service}`}>
+                    <span>
+                      {l.name}
+                      <small className="adm-muted">{[o.properties.length > 1 ? `Property ${l.property + 1}` : '', l.detail].filter(Boolean).join(': ')}</small>
+                    </span>
+                    <span>{formatGBP(l.amount)}</span>
+                  </li>
+                ))}
+                {o.services.filter((s) => !o.lines?.some((l) => l.service === s)).map((s) => {
                   const svc = getService(s)
                   return (
                     <li key={s}>
@@ -118,7 +128,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                 {o.estimate !== null && (
                   <li>
                     <strong>Website estimate</strong>
-                    <strong>from {formatGBP(o.estimate)}</strong>
+                    <strong>{priceOf({ ...o, agreedPrice: null })}</strong>
                   </li>
                 )}
                 {o.agreedPrice !== null && (
@@ -157,6 +167,36 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         </div>
 
         <div>
+          {o.payment && (
+            <section className="adm-box">
+              <h2>Card payment</h2>
+              <ul className="adm-lines">
+                <li>
+                  <span>{o.paidAt ? showTime(o.paidAt) : 'Nothing was charged'}</span>
+                  <PaymentTag order={o} />
+                </li>
+                {o.amountPaid !== undefined && (
+                  <li>
+                    <span>Paid</span>
+                    <strong>{formatGBP(o.amountPaid)}</strong>
+                  </li>
+                )}
+                {Boolean(o.amountRefunded) && (
+                  <li>
+                    <span>Refunded</span>
+                    <strong>{formatGBP(o.amountRefunded ?? 0)}</strong>
+                  </li>
+                )}
+              </ul>
+              {o.stripePayment && (
+                <p>
+                  <a href={`https://dashboard.stripe.com/${o.payment === 'test' ? 'test/' : ''}payments/${o.stripePayment}`} target="_blank" rel="noreferrer">
+                    See it or refund it in Stripe
+                  </a>
+                </p>
+              )}
+            </section>
+          )}
           <section className="adm-box">
             <h2>Contact</h2>
             <p>

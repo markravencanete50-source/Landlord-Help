@@ -1,4 +1,6 @@
 // Shared client + server validation for the two forms.
+import { cleanOptions, needsBedrooms } from './order-price'
+import type { Options } from './order-price'
 
 export type FieldErrors = Record<string, string>
 
@@ -38,7 +40,7 @@ export function isDay(v: string): boolean {
 
 export const MAX_PROPERTIES = 10
 
-export type QuoteProperty = { postcode: string; address: string; bedrooms: string }
+export type QuoteProperty = { postcode: string; address: string; bedrooms: string; options: Options }
 
 export type QuoteInput = {
   services: string[]
@@ -73,7 +75,7 @@ export function parseQuote(raw: unknown, validServiceIds: string[]): { data: Quo
   const properties: QuoteProperty[] = rawProps
     .filter((p): p is Record<string, unknown> => Boolean(p) && typeof p === 'object')
     .slice(0, MAX_PROPERTIES + 1)
-    .map((p) => ({ postcode: str(p.postcode, 12), address: str(p.address, 300), bedrooms: str(p.bedrooms, 3) }))
+    .map((p) => ({ postcode: str(p.postcode, 12), address: str(p.address, 300), bedrooms: str(p.bedrooms, 3), options: cleanOptions(p.options) }))
   const data: QuoteInput = {
     services: Array.from(new Set(services)),
     audience,
@@ -99,10 +101,12 @@ export function parseQuote(raw: unknown, validServiceIds: string[]): { data: Quo
   else if (properties.length > max) {
     errors.properties = audience === 'agent' ? `Add up to ${MAX_PROPERTIES} properties in one request.` : 'Send one property per request, or choose letting agent to add several.'
   }
+  const askBedrooms = needsBedrooms(data.services)
   properties.slice(0, max).forEach((p, i) => {
     if (!isUkPostcode(p.postcode)) errors[`properties.${i}.postcode`] = 'Enter a valid UK postcode, for example SW1A 1AA.'
     if (p.address.length < 3) errors[`properties.${i}.address`] = 'Enter the property address.'
-    if (p.bedrooms !== '' && !/^\d{1,2}$/.test(p.bedrooms)) errors[`properties.${i}.bedrooms`] = 'Enter a number of bedrooms.'
+    if (p.bedrooms === '' && askBedrooms) errors[`properties.${i}.bedrooms`] = 'Enter the number of bedrooms. The price depends on it.'
+    else if (p.bedrooms !== '' && !/^\d{1,2}$/.test(p.bedrooms)) errors[`properties.${i}.bedrooms`] = 'Enter a number of bedrooms.'
   })
   if (data.date !== '' && !isDay(data.date)) errors.date = 'Enter a valid date.'
   if (!data.consent) errors.consent = 'Please tick to agree before sending.'

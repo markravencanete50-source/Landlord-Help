@@ -23,9 +23,9 @@ export function contactIdFor(email: string): string {
 export type NewOrder = Pick<
   Order,
   'kind' | 'name' | 'email' | 'phone' | 'company' | 'branch' | 'reference' | 'audience' | 'services' | 'properties' | 'preferredDate' | 'notes'
-> & { marketing: boolean }
+> & { marketing: boolean; estimate?: number | null } & Pick<Order, 'lines' | 'payment'>
 
-function log(tx: Transaction, contactId: string, by: string, text: string, orderId = '') {
+export function log(tx: Transaction, contactId: string, by: string, text: string, orderId = '') {
   tx.set(contacts().doc(contactId).collection('activity').doc(), { at: now(), by, text, orderId })
 }
 
@@ -37,7 +37,7 @@ export async function saveOrder(input: NewOrder, by = 'Website'): Promise<{ id: 
   const orderRef = orders().doc()
   const at = now()
   const priced = input.services.map((id) => getService(id)?.price ?? null).filter((p): p is number => p !== null)
-  const estimate = input.kind === 'order' && priced.length ? priced.reduce((a, b) => a + b, 0) * Math.max(1, input.properties.length) : null
+  const estimate = input.estimate !== undefined ? input.estimate : input.kind === 'order' && priced.length ? priced.reduce((a, b) => a + b, 0) * Math.max(1, input.properties.length) : null
   const stage = stageOf(input.kind, 'new')
 
   return db().runTransaction(async (tx) => {
@@ -53,7 +53,7 @@ export async function saveOrder(input: NewOrder, by = 'Website'): Promise<{ id: 
       agreedPrice: null,
       visitDate: '',
       status: 'new',
-      nextStep: stage.next,
+      nextStep: input.payment === 'waiting' ? 'Waiting for the card payment' : stage.next,
       nextDue: today(),
       createdAt: at,
       updatedAt: at,

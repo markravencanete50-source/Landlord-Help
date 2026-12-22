@@ -6,7 +6,7 @@ import type { Contact, OrderStatus } from '@/lib/crm'
 import { getService } from '@/lib/services'
 import { isDay, isEmail, isUkPostcode, normalisePostcode } from '@/lib/validation'
 import { addFollowUp, addNote, deleteContact, finishFollowUp, moveFollowUp, saveOrder, setOrderStatus, updateContact, updateOrder } from '@/lib/server/crm'
-import { requireAdmin, signIn, signOut } from '@/lib/server/session'
+import { requireAdmin, signIn, signOut, startTrying } from '@/lib/server/session'
 
 const text = (f: FormData, k: string, max = 500) => String(f.get(k) ?? '').trim().slice(0, max)
 const day = (f: FormData, k: string) => (isDay(text(f, k)) ? text(f, k) : '')
@@ -29,6 +29,12 @@ export async function loginAction(_: string, f: FormData): Promise<string> {
 export async function logoutAction() {
   await signOut()
   redirect('/admin/login')
+}
+
+export async function tryPaymentAction() {
+  await requireAdmin()
+  await startTrying()
+  redirect('/quote')
 }
 
 export async function statusAction(f: FormData) {
