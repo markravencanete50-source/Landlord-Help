@@ -4,6 +4,7 @@ import { cache } from 'react'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { db, dbConfigured } from './db'
+import { allow } from './limit'
 
 const COOKIE = 'lh_admin'
 const HOURS = 12
@@ -23,14 +24,17 @@ export function adminConfigured(): boolean {
 }
 
 /** An account only counts as an admin while admins/{email} exists and is active, whatever Firebase Auth says. */
-async function findAdmin(email: string): Promise<Admin | null> {
+async function findAdmin(email: string, since = Infinity): Promise<Admin | null> {
   const doc = await db().collection('admins').doc(email).get()
   if (!doc.exists || doc.get('active') !== true) return null
+  // Signing out ends every session started before it, so a copied cookie stops working too.
+  if (since <= ((doc.get('signedOutAt') as number) || 0)) return null
   return { email, name: (doc.get('name') as string) || email }
 }
 
 /** Checks the password with Firebase Auth and, for an active admin, starts a session. */
 export async function signIn(emailRaw: string, password: string): Promise<'ok' | 'wrong' | 'slow-down' | 'unavailable'> {
+  if (!(await allow('login', 10, 15))) return 'slow-down'
   const email = emailRaw.trim().toLowerCase()
   const host = process.env.FIREBASE_AUTH_EMULATOR_HOST
   const base = host ? `http://${host}/identitytoolkit.googleapis.com` : 'https://identitytoolkit.googleapis.com'
@@ -65,6 +69,8 @@ export async function signIn(emailRaw: string, password: string): Promise<'ok' |
 }
 
 export async function signOut(): Promise<void> {
+  const me = await currentAdmin()
+  if (me) await db().collection('admins').doc(me.email).update({ signedOutAt: Date.now() })
   const jar = await cookies()
   jar.set(COOKIE, '', { path: '/admin', maxAge: 0 })
 }
@@ -81,7 +87,7 @@ export const currentAdmin = cache(async (): Promise<Admin | null> => {
   try {
     const { email, exp } = JSON.parse(Buffer.from(body, 'base64url').toString()) as { email: string; exp: number }
     if (typeof exp !== 'number' || exp < Date.now()) return null
-    return await findAdmin(email)
+    return await findAdmin(email, exp - HOURS * 3600_000)
   } catch {
     return null
   }

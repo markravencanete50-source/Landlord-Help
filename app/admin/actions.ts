@@ -3,11 +3,13 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import type { Contact, OrderStatus } from '@/lib/crm'
-import { addFollowUp, addNote, deleteContact, finishFollowUp, moveFollowUp, setOrderStatus, updateContact, updateOrder } from '@/lib/server/crm'
+import { getService } from '@/lib/services'
+import { isDay, isEmail, isUkPostcode, normalisePostcode } from '@/lib/validation'
+import { addFollowUp, addNote, deleteContact, finishFollowUp, moveFollowUp, saveOrder, setOrderStatus, updateContact, updateOrder } from '@/lib/server/crm'
 import { requireAdmin, signIn, signOut } from '@/lib/server/session'
 
 const text = (f: FormData, k: string, max = 500) => String(f.get(k) ?? '').trim().slice(0, max)
-const day = (f: FormData, k: string) => (/^\d{4}-\d{2}-\d{2}$/.test(text(f, k)) ? text(f, k) : '')
+const day = (f: FormData, k: string) => (isDay(text(f, k)) ? text(f, k) : '')
 const ID = /^[A-Za-z0-9_-]{6,80}$/
 const id = (f: FormData, k = 'id') => {
   const v = text(f, k)
@@ -52,6 +54,31 @@ export async function orderAction(f: FormData) {
   const status = text(f, 'status', 20)
   if (status) await setOrderStatus(id(f), status as OrderStatus, me.name)
   refresh()
+}
+
+/** An order taken by phone or email. Returns what is wrong, or opens the new order. */
+export async function newOrderAction(_: string, f: FormData): Promise<string> {
+  const me = await requireAdmin()
+  const name = text(f, 'name', 120)
+  const email = text(f, 'email', 254).toLowerCase()
+  const services = Array.from(new Set(f.getAll('services').map(String))).filter((s) => getService(s))
+  const address = text(f, 'address', 200)
+  const postcode = normalisePostcode(text(f, 'postcode', 10))
+  if (!name) return 'Add the customer name.'
+  if (!isEmail(email)) return 'Add a working email address. It is how repeat customers are matched.'
+  if (!services.length) return 'Choose at least one service.'
+  if (!address) return 'Add the property address.'
+  if (!isUkPostcode(postcode)) return 'Add a UK postcode, for example LS6 2AB.'
+  const saved = await saveOrder(
+    {
+      kind: 'order', name, email, phone: text(f, 'phone', 40), company: text(f, 'company', 160), branch: '', reference: text(f, 'reference', 80),
+      audience: text(f, 'type') === 'agent' ? 'agent' : 'landlord', services, properties: [{ address, postcode, bedrooms: text(f, 'bedrooms', 4) }],
+      preferredDate: day(f, 'preferredDate'), notes: text(f, 'notes', 2000), marketing: false,
+    },
+    me.name,
+  )
+  refresh()
+  redirect(`/admin/orders/${saved.id}`)
 }
 
 export async function noteAction(f: FormData) {

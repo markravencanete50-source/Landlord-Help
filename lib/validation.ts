@@ -29,6 +29,13 @@ export function isPhone(v: string): boolean {
 
 const str = (v: unknown, max = 2000): string => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 
+/** A real calendar day written YYYY-MM-DD (31 February is not one). */
+export function isDay(v: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false
+  const d = new Date(`${v}T12:00:00Z`)
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v
+}
+
 export const MAX_PROPERTIES = 10
 
 export type QuoteProperty = { postcode: string; address: string; bedrooms: string }
@@ -97,7 +104,7 @@ export function parseQuote(raw: unknown, validServiceIds: string[]): { data: Quo
     if (p.address.length < 3) errors[`properties.${i}.address`] = 'Enter the property address.'
     if (p.bedrooms !== '' && !/^\d{1,2}$/.test(p.bedrooms)) errors[`properties.${i}.bedrooms`] = 'Enter a number of bedrooms.'
   })
-  if (data.date !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) errors.date = 'Enter a valid date.'
+  if (data.date !== '' && !isDay(data.date)) errors.date = 'Enter a valid date.'
   if (!data.consent) errors.consent = 'Please tick to agree before sending.'
   return { data, errors }
 }

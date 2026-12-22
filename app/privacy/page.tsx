@@ -29,7 +29,7 @@ export default function PrivacyPage() {
           <p>
             To reply to your request, give you a price, arrange the work, set up a trade account and keep records. Our
             lawful basis is taking steps at your request before entering into a contract, and our legitimate interest in
-            running the business.
+            running the business and protecting the site from misuse.
           </p>
           <p>
             We only send certificate reminders and offers for other services if you ticked the box to agree. You can stop

@@ -1,5 +1,6 @@
 import 'server-only'
 import { createHash } from 'node:crypto'
+import { cache } from 'react'
 import type { DocumentSnapshot, Transaction } from 'firebase-admin/firestore'
 import { FieldValue } from 'firebase-admin/firestore'
 import { RENEWALS, addDays, addMonths, showDay, stageOf, stagesFor, suggestedServices, today } from '../crm'
@@ -28,8 +29,8 @@ function log(tx: Transaction, contactId: string, by: string, text: string, order
   tx.set(contacts().doc(contactId).collection('activity').doc(), { at: now(), by, text, orderId })
 }
 
-/** Saves a website request: a numbered order, and its contact (created or updated). */
-export async function saveOrder(input: NewOrder): Promise<{ id: string; number: string }> {
+/** Saves a request: a numbered order, and its contact (created or updated). `by` is the member of staff when it was added by hand. */
+export async function saveOrder(input: NewOrder, by = 'Website'): Promise<{ id: string; number: string }> {
   const contactId = contactIdFor(input.email)
   const contactRef = contacts().doc(contactId)
   const counterRef = db().collection('meta').doc('orders')
@@ -62,7 +63,7 @@ export async function saveOrder(input: NewOrder): Promise<{ id: string; number: 
     tx.set(counterRef, { last: n })
     tx.set(orderRef, order)
     if (contact.exists) {
-      // The form is public, so it can fill gaps but never overwrite details staff already hold.
+      // The form is public, so it can fill gaps but never overwrite details staff already hold, or undo a "no" to offers.
       const old = contact.data() as Contact
       tx.update(contactRef, {
         name: old.name || input.name,
@@ -72,7 +73,7 @@ export async function saveOrder(input: NewOrder): Promise<{ id: string; number: 
         orderCount: FieldValue.increment(1),
         lastOrderAt: at,
         ...(bought.length ? { services: FieldValue.arrayUnion(...bought) } : {}),
-        ...(marketing && old.marketing !== 'yes' ? { marketing: 'yes', marketingAt: at } : {}),
+        ...(marketing && old.marketing === 'not-asked' ? { marketing: 'yes', marketingAt: at } : {}),
       })
     } else {
       const created: Omit<Contact, 'id'> = {
@@ -92,21 +93,21 @@ export async function saveOrder(input: NewOrder): Promise<{ id: string; number: 
       tx.set(contactRef, created)
     }
     const what = input.kind === 'message' ? 'Sent a message' : input.kind === 'trade' ? 'Asked for a trade account' : 'Placed an order'
-    log(tx, contactId, 'Website', `${what} (${number})${marketing ? '. Agreed to reminders and offers' : ''}`, orderRef.id)
+    log(tx, contactId, by, `${by === 'Website' ? what : 'Order added by hand'} (${number})${marketing ? '. Ticked the box for reminders and offers' : ''}`, orderRef.id)
     return { id: orderRef.id, number }
   })
 }
 
-// ---- reading
-export async function listOrders(): Promise<Order[]> {
+// ---- reading. cache(): the menu counts and the page share one read.
+export const listOrders = cache(async (): Promise<Order[]> => {
   const snap = await orders().orderBy('createdAt', 'desc').limit(LIST_LIMIT).get()
   return snap.docs.map((d) => as<Order>(d))
-}
-export async function listContacts(): Promise<Contact[]> {
+})
+export const listContacts = cache(async (): Promise<Contact[]> => {
   const snap = await contacts().orderBy('lastOrderAt', 'desc').limit(LIST_LIMIT).get()
   return snap.docs.map((d) => as<Contact>(d))
-}
-export async function listOpenFollowUps(): Promise<FollowUp[]> {
+})
+export const listOpenFollowUps = cache(async (): Promise<FollowUp[]> => {
   const snap = await followUps().where('status', '==', 'open').limit(LIST_LIMIT).get()
   const list = snap.docs.map((d) => as<FollowUp>(d)).sort((a, b) => a.due.localeCompare(b.due))
   // Only the ones shown on Today (due within a month) need their contact's current permission.
@@ -114,7 +115,7 @@ export async function listOpenFollowUps(): Promise<FollowUp[]> {
   const people = ids.length ? await db().getAll(...ids.map((i) => contacts().doc(i)), { fieldMask: ['marketing'] }) : []
   const allowed = new Set(people.filter((d) => d.get('marketing') === 'yes').map((d) => d.id))
   return list.map((f) => ({ ...f, mayMarket: allowed.has(f.contactId) }))
-}
+})
 export async function getOrder(id: string): Promise<Order | null> {
   const d = await orders().doc(id).get()
   return d.exists ? as<Order>(d) : null

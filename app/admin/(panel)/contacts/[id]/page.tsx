@@ -2,10 +2,11 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { contactAction, deleteContactAction, followUpAction, noteAction } from '@/app/admin/actions'
 import { OfferBox } from '@/components/admin/OfferBox'
-import { FollowUpItem, OrderTable } from '@/components/admin/parts'
+import { FollowUpItem, OrderTable, PageHead, Stats } from '@/components/admin/parts'
 import { SubmitButton } from '@/components/admin/SubmitButton'
 import { absoluteUrl } from '@/lib/config'
-import { showDay, showTime, suggestedServices } from '@/lib/crm'
+import { isOpen, showDay, showTime, suggestedServices } from '@/lib/crm'
+import { formatGBP } from '@/lib/pricing'
 import { getContact } from '@/lib/server/crm'
 import { requireAdmin } from '@/lib/server/session'
 import { headlinePrice, servicePath } from '@/lib/services'
@@ -18,20 +19,47 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
   const { contact: c, orders, followUps, activity } = data
   const offers = suggestedServices(c.services).map((s) => ({ id: s.id, name: s.name, price: headlinePrice(s), url: absoluteUrl(servicePath(s)) }))
   const open = followUps.filter((f) => f.status === 'open')
+  const jobs = orders.filter((o) => o.kind === 'order')
   return (
     <>
       <p className="adm-back">
         <Link href="/admin/contacts">All contacts</Link>
       </p>
-      <h1>{c.name}</h1>
-      <p className="adm-contactline">
-        {c.phone && <a href={`tel:${c.phone.replace(/[^+\d]/g, '')}`}>{c.phone}</a>}
-        <a href={`mailto:${c.email}`}>{c.email}</a>
-        <span className="adm-muted">Contact since {showDay(c.createdAt)}</span>
-      </p>
+      <PageHead
+        title={
+          <>
+            {c.name} <span className={`adm-tag adm-tag--${c.type}`}>{c.type === 'agent' ? 'Agent' : 'Landlord'}</span>
+          </>
+        }
+        sub={[c.company, c.email, c.phone, `Contact since ${showDay(c.createdAt)}`].filter(Boolean).join(', ')}
+      >
+        <Link href={`/admin/orders/new?contact=${c.id}`} className="adm-btn adm-btn--main">
+          Add an order
+        </Link>
+        <a href={`mailto:${c.email}`} className="adm-btn adm-btn--plain">
+          Email
+        </a>
+        {c.phone && (
+          <a href={`tel:${c.phone.replace(/[^+\d]/g, '')}`} className="adm-btn adm-btn--plain">
+            Call
+          </a>
+        )}
+      </PageHead>
+      <Stats
+        items={[
+          { label: 'Orders', value: jobs.length },
+          { label: 'Open now', value: orders.filter(isOpen).length },
+          { label: 'Completed work', value: formatGBP(jobs.filter((o) => o.status === 'done').reduce((n, o) => n + (o.agreedPrice ?? 0), 0)) },
+          { label: 'Follow-ups planned', value: open.length },
+        ]}
+      />
 
       <div className="adm-cols">
         <div>
+          <section>
+            <h2>Orders and messages</h2>
+            <OrderTable orders={orders} kind="mixed" />
+          </section>
           <section className="adm-box">
             <h2>Follow-ups</h2>
             {open.length > 0 ? (
@@ -73,10 +101,6 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
             )}
           </section>
 
-          <section>
-            <h2>Orders and messages</h2>
-            <OrderTable orders={orders} />
-          </section>
         </div>
 
         <div>

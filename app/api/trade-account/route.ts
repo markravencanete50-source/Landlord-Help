@@ -3,6 +3,7 @@ import { SERVICES, getService } from '@/lib/services'
 import { parseTrade } from '@/lib/validation'
 import { NOT_CONFIGURED_MESSAGE } from '@/lib/email'
 import { takeIn } from '@/lib/server/intake'
+import { FORM_LIMIT, TOO_MANY_MESSAGE, allow } from '@/lib/server/limit'
 
 export const runtime = 'nodejs'
 
@@ -24,6 +25,7 @@ export async function POST(request: Request) {
 
   const names = data.services.map((id) => getService(id)?.name ?? id).join(', ')
   const marketing = (body as Record<string, unknown>).marketing === true
+  if (!(await allow('form', ...FORM_LIMIT))) return NextResponse.json({ ok: false, message: TOO_MANY_MESSAGE }, { status: 429 })
   const result = await takeIn({
     kind: 'trade',
     name: data.name,

@@ -31,12 +31,14 @@ export async function sendLead(opts: {
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
+      // The request is already saved, so never keep the customer waiting on a slow email service.
+      signal: AbortSignal.timeout(8000),
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         from,
         to: to.split(',').map((s) => s.trim()).filter(Boolean),
         reply_to: opts.replyTo,
-        subject: opts.subject,
+        subject: opts.subject.replace(/\s+/g, ' '),
         text,
         html,
       }),

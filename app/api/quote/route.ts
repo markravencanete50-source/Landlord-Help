@@ -3,6 +3,7 @@ import { SERVICES, getService } from '@/lib/services'
 import { parseQuote, normalisePostcode } from '@/lib/validation'
 import { NOT_CONFIGURED_MESSAGE } from '@/lib/email'
 import { takeIn } from '@/lib/server/intake'
+import { FORM_LIMIT, TOO_MANY_MESSAGE, allow } from '@/lib/server/limit'
 
 export const runtime = 'nodejs'
 
@@ -36,6 +37,7 @@ export async function POST(request: Request) {
           `${normalisePostcode(p.postcode)}\n${p.address}\nBedrooms: ${p.bedrooms || '-'}`,
         ])
   const marketing = (body as Record<string, unknown>).marketing === true
+  if (!(await allow('form', ...FORM_LIMIT))) return NextResponse.json({ ok: false, message: TOO_MANY_MESSAGE }, { status: 429 })
   const result = await takeIn({
     kind: 'order',
     name: data.name,
@@ -51,7 +53,7 @@ export async function POST(request: Request) {
     notes: data.notes,
     marketing,
   }, {
-    subject: `Quote request (${data.audience}${data.properties.length > 1 ? `, ${data.properties.length} properties` : ''}): ${names}`.slice(0, 200),
+    subject: `Estimate request (${data.audience}${data.properties.length > 1 ? `, ${data.properties.length} properties` : ''}): ${names}`.slice(0, 200),
     replyTo: data.email,
     rows: [
       ['Audience', data.audience === 'agent' ? 'Letting or estate agent' : 'Private landlord'],

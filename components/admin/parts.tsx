@@ -1,7 +1,9 @@
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 import { finishFollowUpAction, moveFollowUpAction } from '@/app/admin/actions'
-import { showDay, stageOf, today } from '@/lib/crm'
+import { KIND_LABEL, showDay, stageOf, today } from '@/lib/crm'
 import type { FollowUp, Order } from '@/lib/crm'
+import { formatGBP } from '@/lib/pricing'
 import { getService } from '@/lib/services'
 import { SubmitButton } from './SubmitButton'
 
@@ -54,34 +56,108 @@ export function FollowUpItem({ f, showContact = false }: { f: FollowUp; showCont
   )
 }
 
-export function OrderTable({ orders }: { orders: Order[] }) {
+export const placeOf = (o: Order) => (o.properties[0] ? `${o.properties[0].postcode}${o.properties.length > 1 ? ` and ${o.properties.length - 1} more` : ''}` : '')
+
+export const priceOf = (o: Order) => (o.agreedPrice !== null ? formatGBP(o.agreedPrice) : o.estimate !== null ? `from ${formatGBP(o.estimate)}` : '')
+
+export function PageHead({ title, sub, children }: { title: ReactNode; sub?: ReactNode; children?: ReactNode }) {
   return (
-    <ul className="adm-orders">
-      {orders.map((o) => (
-        <li key={o.id}>
-          <div>
-            <Link href={`/admin/orders/${o.id}`}>
-              {o.number} {o.name}
-            </Link>
-            <p>
-              {serviceNames(o.services) || (o.kind === 'message' ? o.notes.slice(0, 90) : 'No services chosen')}
-              {o.properties[0] ? `, ${o.properties[0].postcode}` : ''}
-              {o.properties.length > 1 ? ` and ${o.properties.length - 1} more` : ''}
-            </p>
-          </div>
-          <StatusTag order={o} />
-          <div className="adm-next">
-            {o.nextStep ? (
-              <>
-                <span>{o.nextStep}</span>
-                <Due day={o.nextDue} />
-              </>
-            ) : (
-              <span className="adm-muted">{showDay(o.createdAt)}</span>
-            )}
-          </div>
-        </li>
-      ))}
+    <header className="adm-top">
+      <div>
+        <h1>{title}</h1>
+        {sub && <p>{sub}</p>}
+      </div>
+      {children && <div className="adm-row">{children}</div>}
+    </header>
+  )
+}
+
+export function Stats({ items }: { items: { label: string; value: ReactNode; href?: string; alert?: boolean }[] }) {
+  return (
+    <ul className="adm-stats">
+      {items.map(({ label, value, href, alert }) => {
+        const inside = (
+          <>
+            <strong>{value}</strong>
+            <span>{label}</span>
+          </>
+        )
+        return (
+          <li key={label} className={alert ? 'is-alert' : undefined}>
+            {href ? <Link href={href}>{inside}</Link> : <div>{inside}</div>}
+          </li>
+        )
+      })}
     </ul>
+  )
+}
+
+export function Tabs({ label, items }: { label: string; items: { href: string; text: string; count: number; on: boolean }[] }) {
+  return (
+    <nav className="adm-pills" aria-label={label}>
+      {items.map((t) => (
+        <Link key={t.href} href={t.href} aria-current={t.on ? 'page' : undefined}>
+          {t.text} <span>{t.count}</span>
+        </Link>
+      ))}
+    </nav>
+  )
+}
+
+export function Search({ path, q, placeholder }: { path: string; q: string; placeholder: string }) {
+  return (
+    <form className="adm-search" role="search" action={path}>
+      <input type="search" name="q" defaultValue={q} className="input" aria-label="Search" placeholder={placeholder} />
+      <button type="submit" className="adm-btn adm-btn--plain">Search</button>
+      {q && <Link href={path}>Clear</Link>}
+    </form>
+  )
+}
+
+/** One row per order. On a phone each row becomes a card (see .adm-table in admin.css). */
+export function OrderTable({ orders, kind = 'order' }: { orders: Order[]; kind?: Order['kind'] | 'mixed' }) {
+  const jobs = kind === 'order' || kind === 'mixed'
+  return (
+    <div className="adm-tablebox">
+      <table className="adm-table">
+        <thead>
+          <tr>
+            <th scope="col">{kind === 'mixed' ? 'Number' : 'Customer'}</th>
+            <th scope="col">{kind === 'message' ? 'Message' : 'Services'}</th>
+            {jobs && <th scope="col">Property</th>}
+            {jobs && <th scope="col">Price</th>}
+            <th scope="col">Stage</th>
+            {kind !== 'mixed' && <th scope="col">Next step</th>}
+            <th scope="col">Received</th>
+          </tr>
+        </thead>
+        <tbody>
+          {orders.map((o) => (
+            <tr key={o.id}>
+              <td className="is-head">
+                <Link href={`/admin/orders/${o.id}`}>{kind === 'mixed' ? o.number : o.name}</Link>
+                <small>{kind === 'mixed' ? KIND_LABEL[o.kind] : [o.number, o.company].filter(Boolean).join(', ')}</small>
+              </td>
+              <td data-label={kind === 'message' ? 'Message' : 'Services'}>{o.kind === 'message' ? `${o.notes.slice(0, 90)}${o.notes.length > 90 ? '...' : ''}` : serviceNames(o.services) || 'None chosen'}</td>
+              {jobs && <td data-label="Property" className="is-num">{placeOf(o)}</td>}
+              {jobs && <td data-label="Price" className="is-num">{priceOf(o)}</td>}
+              <td data-label="Stage">
+                <StatusTag order={o} />
+              </td>
+              {kind !== 'mixed' && (
+                <td data-label="Next step">
+                  {o.nextStep && (
+                    <span className="adm-next">
+                      {o.nextStep} <Due day={o.nextDue} />
+                    </span>
+                  )}
+                </td>
+              )}
+              <td data-label="Received" className="is-num">{showDay(o.createdAt)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }

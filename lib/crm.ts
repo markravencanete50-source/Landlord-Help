@@ -143,7 +143,9 @@ export function addMonths(day: string, months: number): string {
 
 export function showDay(day: string): string {
   if (!day) return ''
-  return new Date(`${day.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+  // A full time is turned into the UK day first: just after midnight in summer is still the day before in UTC.
+  if (day.length > 10) return new Date(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' })
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 }
 
 export function showTime(iso: string): string {

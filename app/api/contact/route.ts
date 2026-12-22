@@ -2,13 +2,16 @@ import { NextResponse } from 'next/server'
 import { isEmail } from '@/lib/validation'
 import { NOT_CONFIGURED_MESSAGE } from '@/lib/email'
 import { takeIn } from '@/lib/server/intake'
+import { FORM_LIMIT, TOO_MANY_MESSAGE, allow } from '@/lib/server/limit'
 
 export const runtime = 'nodejs'
 
 export async function POST(request: Request) {
   let body: Record<string, unknown>
   try {
-    body = (await request.json()) as Record<string, unknown>
+    const raw: unknown = await request.json()
+    if (!raw || typeof raw !== 'object') throw new Error('Not a form')
+    body = raw as Record<string, unknown>
   } catch {
     return NextResponse.json({ ok: false, message: 'Invalid request.' }, { status: 400 })
   }
@@ -26,6 +29,7 @@ export async function POST(request: Request) {
   if (Object.keys(errors).length > 0) {
     return NextResponse.json({ ok: false, message: 'Please check the highlighted fields.', errors }, { status: 422 })
   }
+  if (!(await allow('form', ...FORM_LIMIT))) return NextResponse.json({ ok: false, message: TOO_MANY_MESSAGE }, { status: 429 })
   const result = await takeIn({
     kind: 'message',
     name,

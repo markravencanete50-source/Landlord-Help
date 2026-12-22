@@ -1,13 +1,15 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { noteAction, orderAction, statusAction } from '@/app/admin/actions'
-import { StatusTag } from '@/components/admin/parts'
+import { PageHead, StatusTag } from '@/components/admin/parts'
 import { SubmitButton } from '@/components/admin/SubmitButton'
 import { KIND_LABEL, showDay, showTime, stagesFor } from '@/lib/crm'
 import { formatGBP } from '@/lib/pricing'
 import { getContact, getOrder } from '@/lib/server/crm'
 import { requireAdmin } from '@/lib/server/session'
 import { getService, headlinePrice } from '@/lib/services'
+
+const LIST = { order: ['/admin/orders', 'All orders'], message: ['/admin/messages', 'All messages'], trade: ['/admin/trade', 'All trade accounts'] }
 
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin()
@@ -23,14 +25,16 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   return (
     <>
       <p className="adm-back">
-        <Link href="/admin/orders">All orders</Link>
+        <Link href={LIST[o.kind][0]}>{LIST[o.kind][1]}</Link>
       </p>
-      <h1>
-        {o.number} {o.name} <StatusTag order={o} />
-      </h1>
-      <p className="adm-muted">
-        {KIND_LABEL[o.kind]} received {showTime(o.createdAt)}
-      </p>
+      <PageHead
+        title={
+          <>
+            {o.number} {o.name} <StatusTag order={o} />
+          </>
+        }
+        sub={`${KIND_LABEL[o.kind]} received ${showTime(o.createdAt)}`}
+      />
 
       <ol className="adm-stages">
         {main.map((s, i) => (

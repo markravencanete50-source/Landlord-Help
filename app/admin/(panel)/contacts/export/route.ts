@@ -1,4 +1,4 @@
-import { today } from '@/lib/crm'
+import { showDay, today } from '@/lib/crm'
 import { listContacts } from '@/lib/server/crm'
 import { requireAdmin } from '@/lib/server/session'
 import { getService } from '@/lib/services'
@@ -15,7 +15,7 @@ export async function GET() {
   await requireAdmin()
   const rows = (await listContacts()).map((c) => [
     c.name, c.company, c.type, c.email, c.phone, c.services.map((s) => getService(s)?.short ?? s).join('; '), c.orderCount,
-    c.createdAt.slice(0, 10), c.lastOrderAt.slice(0, 10), c.marketing === 'yes' ? 'Yes' : 'No',
+    showDay(c.createdAt), showDay(c.lastOrderAt), c.marketing === 'yes' ? 'Yes' : 'No',
   ])
   const head = ['Name', 'Company', 'Type', 'Email', 'Phone', 'Services ordered', 'Requests', 'First contact', 'Last request', 'Agreed to offers']
   const csv = '\uFEFF' + [head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n')
