@@ -1,11 +1,11 @@
 // The home page "property check": what a rental needs, worked out from a few facts about it (England).
 export type FactId = 'gas' | 'tenant' | 'advertise' | 'furnished'
 
-export const FACTS: { id: FactId; label: string }[] = [
-  { id: 'gas', label: 'It has gas' },
-  { id: 'tenant', label: 'A new tenant is moving in' },
-  { id: 'advertise', label: 'I am about to advertise it' },
-  { id: 'furnished', label: 'It is furnished' },
+export const FACTS: { id: FactId; label: string; when: string }[] = [
+  { id: 'gas', label: 'It has gas', when: 'If there is gas' },
+  { id: 'tenant', label: 'A new tenant is moving in', when: 'For a new tenant' },
+  { id: 'advertise', label: 'I am about to advertise it', when: 'Before advertising' },
+  { id: 'furnished', label: 'It is furnished', when: 'If furnished' },
 ]
 
 /** when: null = every rental. law: a legal duty in England, not just good practice. */

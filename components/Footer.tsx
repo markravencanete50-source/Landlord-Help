@@ -6,6 +6,8 @@ type FooterLink = { href: string; label: string }
 
 const HELP_LINKS: FooterLink[] = [
   { href: '/for-landlords', label: 'Checklist before you let' },
+  { href: '/what-you-need', label: 'What your rental needs' },
+  { href: '/guides/cost-of-letting-a-property', label: 'What it costs to let' },
   { href: '/guides', label: 'Landlord guides' },
   { href: '/for-agents', label: 'For letting agents' },
   { href: '/trade-account', label: 'Open a trade account' },

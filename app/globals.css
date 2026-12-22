@@ -438,7 +438,7 @@ table.rates td:nth-child(2) { font-weight: 700; color: var(--price-green-ink); }
 @media (min-width: 900px) { .guides { grid-template-columns: repeat(3, 1fr); } }
 .guides a { display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 26px; background: #fff; border: 1px solid var(--line); border-radius: 6px; font-size: 16px; line-height: 1.6; color: var(--muted); transition: border-color 0.2s ease; }
 .guides a:hover { border-color: var(--blue); }
-.guides h2 { font-family: var(--font-display); font-size: clamp(27px, 2.4vw, 34px); font-weight: 700; color: var(--ink); line-height: 1.05; }
+.guides h3 { font-family: var(--font-display); font-size: clamp(27px, 2.4vw, 34px); font-weight: 700; color: var(--ink); line-height: 1.05; }
 .guides .textlink { margin-top: auto; }
 
 /* ---------- forms ---------- */
@@ -575,3 +575,15 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
   .mega__foot { display: grid; }
   .lh-nav__links--open .mega .lh-nav__dd-item:not(.mega__item) { display: flex; align-items: center; min-height: 44px; padding: 8px 4px; }
 }
+
+/* Links between services and guides */
+.glinks { margin-top: 44px; }
+.glinks h2 { font-size: 22px; font-weight: 700; color: var(--ink); margin: 0 0 10px; }
+.glinks ul, .prose .glinks ul { list-style: none; margin: 0; padding: 0; }
+.glinks li, .prose .glinks li { display: grid; gap: 2px; margin: 0; padding: 14px 0; border-top: 1px solid var(--line-strong); font-size: 16px; line-height: 1.55; color: #45526a; }
+.glinks a { font-size: 17px; font-weight: 600; color: var(--logo-blue); }
+.glinks a:hover, .pricebox__note a, .gtopic__more a { text-decoration: underline; text-underline-offset: 3px; }
+.gtopic + .gtopic { margin-top: 48px; }
+.gtopic > h2 { font-size: 22px; font-weight: 700; color: var(--ink); margin-bottom: 16px; }
+.gtopic__more { margin-top: 40px; font-size: 17px; }
+.gtopic__more a { font-weight: 600; color: var(--logo-blue); }

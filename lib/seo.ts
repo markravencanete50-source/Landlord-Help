@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
-import { absoluteUrl, SITE_NAME } from './config'
+import { absoluteUrl, SITE_NAME, SITE_TAGLINE } from './config'
 
-export function pageMeta(opts: { title: string; description: string; path: string; absolute?: boolean }): Metadata {
+export function pageMeta(opts: { title: string; description: string; path: string; absolute?: boolean; image?: string }): Metadata {
   const title = opts.absolute ? { absolute: opts.title } : opts.title
   const fullTitle = opts.absolute ? opts.title : `${opts.title} | ${SITE_NAME}`
+  const image = { url: absoluteUrl(opts.image ?? '/og/home.jpg'), width: 1200, height: 630 }
   return {
     title,
     description: opts.description,
@@ -15,12 +16,34 @@ export function pageMeta(opts: { title: string; description: string; path: strin
       siteName: SITE_NAME,
       locale: 'en_GB',
       type: 'website',
+      images: [image],
     },
-    twitter: { card: 'summary', title: fullTitle, description: opts.description },
+    twitter: { card: 'summary_large_image', title: fullTitle, description: opts.description, images: [image.url] },
   }
 }
 
-export function breadcrumbLd(items: { name: string; path: string }[]) {
+// One company and one website, described once in the layout. Every other page points to them by @id.
+export const ORG = { '@id': absoluteUrl('/#organization') }
+const SITE = { '@id': absoluteUrl('/#website') }
+
+export const siteLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      ...ORG,
+      name: SITE_NAME,
+      url: absoluteUrl('/'),
+      logo: absoluteUrl('/icon.svg'),
+      description: SITE_TAGLINE,
+      areaServed: { '@type': 'Country', name: 'United Kingdom' },
+      knowsAbout: ['Landlord gas safety certificates', 'Electrical Installation Condition Reports', 'Energy Performance Certificates', 'Property inventories', 'Tenant referencing', "Renters' Rights Act"],
+    },
+    { '@type': 'WebSite', ...SITE, name: SITE_NAME, url: absoluteUrl('/'), inLanguage: 'en-GB', publisher: ORG },
+  ],
+}
+
+export function breadcrumbLd(items: { name: string; href?: string }[]) {
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -28,8 +51,18 @@ export function breadcrumbLd(items: { name: string; path: string }[]) {
       '@type': 'ListItem',
       position: i + 1,
       name: it.name,
-      item: absoluteUrl(it.path),
+      // The last step is the page itself, which needs no address.
+      ...(it.href ? { item: absoluteUrl(it.href) } : {}),
     })),
+  }
+}
+
+export function listLd(name: string, items: { name: string; path: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name,
+    itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, url: absoluteUrl(it.path) })),
   }
 }
 

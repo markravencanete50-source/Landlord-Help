@@ -6,13 +6,14 @@ import { JsonLd } from '@/components/JsonLd'
 import { CtaBand } from '@/components/ServiceCta'
 import { getService, headlinePrice, servicePath } from '@/lib/services'
 import { AGENT_FAQS } from '@/lib/faqs'
-import { breadcrumbLd, faqLd, pageMeta } from '@/lib/seo'
+import { faqLd, pageMeta } from '@/lib/seo'
 
 export const metadata = pageMeta({
-  title: 'Outsourced Landlord Services for Letting Agents | Trade Accounts | Landlord Help',
+  title: 'Outsourced Lettings Services for Agents | Landlord Help',
   description:
     'Outsource inventories, safety certificates, referencing and more. Fixed prices, one monthly invoice, branded reports and bulk booking for letting and estate agents.',
   path: '/for-agents',
+  image: '/og/agents.jpg',
   absolute: true,
 })
 
@@ -213,7 +214,6 @@ export default function ForAgentsPage() {
         secondary={{ href: '/quote?audience=agent', label: 'Request an estimate' }}
       />
       <JsonLd data={faqLd(AGENT_FAQS)} />
-      <JsonLd data={breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'For agents', path: '/for-agents' }])} />
     </>
   )
 }

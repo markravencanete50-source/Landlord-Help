@@ -21,9 +21,11 @@
 @media (max-width: 1000px) { .jobs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
 @media (max-width: 720px) {
   .jobs { grid-template-columns: 1fr; gap: 10px; }
-  .job { display: grid; grid-template-columns: 112px 1fr; }
+  .job { display: grid; }
   .job img { grid-row: 1 / span 2; height: 100%; aspect-ratio: auto; }
-  .job__text { padding: 12px 14px 0; }
+  .job { grid-template-columns: 112px minmax(0, 1fr); }
+  .job__text { padding: 12px 14px 0; grid-template-columns: minmax(0, 1fr) auto; }
+  .job__text strong { white-space: normal; text-align: right; max-width: 6.5em; }
   .job button { padding: 4px 14px 8px; }
   .check__sum .btn { width: 100%; }
 }

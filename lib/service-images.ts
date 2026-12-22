@@ -12,7 +12,7 @@ const SERVICE_IMAGE: Record<string, { src: string; alt: string }> = {
   'rent-guarantee': { src: '/images/job-calculator.webp', alt: 'Working out figures on a calculator' },
 }
 
-export function serviceImage(id: string, category: CategoryId): { src: string; alt: string; card: string } {
+export function serviceImage(id: string, category: CategoryId): { src: string; alt: string; card: string; og: string } {
   const own = SERVICE_IMAGE[id]
-  return own ? { ...own, card: `/images/cards/${id}.webp` } : { src: CATEGORY_IMAGE[category], alt: '', card: CATEGORY_CARD[category] }
+  return own ? { ...own, card: `/images/cards/${id}.webp`, og: `/og/${id}.jpg` } : { src: CATEGORY_IMAGE[category], alt: '', card: CATEGORY_CARD[category], og: `/og/${category}.jpg` }
 }

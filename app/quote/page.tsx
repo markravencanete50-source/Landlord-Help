@@ -5,7 +5,7 @@ import { pageMeta } from '@/lib/seo'
 import { CONTACT_PHONE } from '@/lib/config'
 
 export const metadata = pageMeta({
-  title: 'Request an Estimate or Book a Landlord Service | Fixed Prices | Landlord Help',
+  title: 'Order or Request an Estimate | Landlord Help',
   description:
     'Request an estimate or booking for gas safety, EICR, EPC, inventories, referencing and more. See your total first, then we confirm the date.',
   path: '/quote',

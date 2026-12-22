@@ -7,7 +7,8 @@ import { Footer } from '@/components/Footer'
 import { MotionLayer } from '@/components/MotionLayer'
 import { JsonLd } from '@/components/JsonLd'
 import { AUDIENCE_BOOT_SCRIPT } from '@/lib/audience-boot'
-import { SITE_NAME, SITE_TAGLINE, SITE_URL, absoluteUrl } from '@/lib/config'
+import { SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/config'
+import { siteLd } from '@/lib/seo'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -28,15 +29,6 @@ export const viewport: Viewport = {
   initialScale: 1,
 }
 
-const organisation = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: SITE_NAME,
-  url: SITE_URL,
-  description: SITE_TAGLINE,
-  areaServed: { '@type': 'Country', name: 'United Kingdom' },
-}
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-GB" suppressHydrationWarning>
@@ -55,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Footer />
           <MotionLayer />
         </SiteOnly>
-        <JsonLd data={organisation} />
+        <JsonLd data={siteLd} />
       </body>
     </html>
   )

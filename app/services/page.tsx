@@ -3,8 +3,7 @@ import { PageHero } from '@/components/PageHero'
 import { ServiceCatalogue } from '@/components/ServiceCatalogue'
 import { CtaBand } from '@/components/ServiceCta'
 import { SERVICES, servicePath } from '@/lib/services'
-import { absoluteUrl } from '@/lib/config'
-import { breadcrumbLd, pageMeta } from '@/lib/seo'
+import { listLd, pageMeta } from '@/lib/seo'
 
 export const metadata = pageMeta({
   title: `Landlord Services and Prices | ${SERVICES.length} Services | Landlord Help`,
@@ -15,16 +14,6 @@ export const metadata = pageMeta({
 })
 
 export default function ServicesPage() {
-  const itemList = {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    itemListElement: SERVICES.map((s, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      name: s.name,
-      url: absoluteUrl(servicePath(s)),
-    })),
-  }
   return (
     <>
       <PageHero
@@ -41,8 +30,7 @@ export default function ServicesPage() {
         primary={{ href: '/quote', label: 'Request an estimate' }}
         secondary={{ href: '/guides', label: 'Read the guides' }}
       />
-      <JsonLd data={itemList} />
-      <JsonLd data={breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Services', path: '/services' }])} />
+      <JsonLd data={listLd('Landlord services and prices', SERVICES.map((s) => ({ name: s.name, path: servicePath(s) })))} />
     </>
   )
 }

@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import { breadcrumbLd } from '@/lib/seo'
 import { Breadcrumbs } from './Breadcrumbs'
+import { JsonLd } from './JsonLd'
 import styles from './PageHero.module.css'
 
 type Cta = { label: string; href: string; variant?: 'solid' | 'ghost' }
@@ -27,6 +29,7 @@ export function PageHero({ crumbs, title, subtitle, ctas = [], image, imageAlt =
       <div className={styles.grid}>
         <div className={styles.text}>
           {crumbs && <Breadcrumbs items={crumbs} />}
+          {crumbs && <JsonLd data={breadcrumbLd(crumbs)} />}
           <h1 className={styles.title}>{title}</h1>
           {subtitle && <p className={styles.sub}>{subtitle}</p>}
           {ctas.length > 0 && (

@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { PageHero } from '@/components/PageHero'
 import { CtaBand } from '@/components/ServiceCta'
 import { pageMeta } from '@/lib/seo'
@@ -39,10 +40,17 @@ export default function AboutPage() {
               {DELIVERED_BY}. Gas safety checks are carried out by Gas Safe registered engineers and electrical reports
               by qualified electricians.
             </p>
+            <h2>How we check the legal information</h2>
+            <p>
+              Each service page and guide lists the official sources it was checked against, such as GOV.UK and the Health
+              and Safety Executive, and guides show the date they were last checked. It is general information, not legal
+              advice. <Link href="/guides">Read the guides</Link>.
+            </p>
             <h2>How booking works</h2>
             <p>
-              You send a request. We confirm the price and the date with you. Nothing is paid online, and there is no
-              obligation until you confirm.
+              You choose the jobs and see the total before you order. We then confirm the date with you before any work
+              starts. <Link href="/services">See every service and price</Link>, or read{' '}
+              <Link href="/guides/cost-of-letting-a-property">what it costs to let a property</Link>.
             </p>
           </div>
         </div>

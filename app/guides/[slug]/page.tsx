@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { PageHero } from '@/components/PageHero'
 import { FaqList } from '@/components/FaqList'
+import { GuideLinks } from '@/components/GuideLinks'
 import { Sources } from '@/components/Sources'
 import { REVIEWED_ON } from '@/lib/service-depth'
 import { serviceImage } from '@/lib/service-images'
@@ -10,9 +11,10 @@ import { RegionDates } from '@/components/RegionDates'
 import { JsonLd } from '@/components/JsonLd'
 import { CtaBand } from '@/components/ServiceCta'
 import { GUIDES, getGuide } from '@/lib/guides'
-import { getService, headlinePrice, servicePath } from '@/lib/services'
-import { absoluteUrl, SITE_NAME } from '@/lib/config'
-import { breadcrumbLd, faqLd, pageMeta } from '@/lib/seo'
+import { categoryOf, getService, headlinePrice, servicePath } from '@/lib/services'
+import { absoluteUrl } from '@/lib/config'
+import { ORG, faqLd, pageMeta } from '@/lib/seo'
+import { nextGuides } from '@/lib/topics'
 
 type Params = { slug: string }
 
@@ -25,7 +27,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { slug } = await params
   const g = getGuide(slug)
   if (!g) return {}
-  return pageMeta({ title: g.metaTitle, description: g.description, path: `/guides/${g.slug}`, absolute: true })
+  const s = getService(g.photo ?? g.serviceIds[0])
+  return pageMeta({ title: g.metaTitle, description: g.description, path: `/guides/${g.slug}`, absolute: true, image: s && serviceImage(s.id, s.category).og })
 }
 
 export default async function GuidePage({ params }: { params: Promise<Params> }) {
@@ -34,6 +37,7 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
   if (!g) notFound()
   const services = g.serviceIds.map((id) => getService(id)).filter((x): x is NonNullable<typeof x> => Boolean(x))
   const main = services[0]
+  const pictured = getService(g.photo ?? '') ?? main
   const quoteHref = `/quote?services=${g.serviceIds.join(',')}`
   const path = `/guides/${g.slug}`
   const article = {
@@ -43,7 +47,12 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
     description: g.description,
     dateModified: REVIEWED_ON.iso,
     mainEntityOfPage: absoluteUrl(path),
-    publisher: { '@type': 'Organization', name: SITE_NAME },
+    inLanguage: 'en-GB',
+    ...(pictured ? { image: absoluteUrl(serviceImage(pictured.id, pictured.category).og) } : {}),
+    about: services.map((x) => ({ '@id': absoluteUrl(`${servicePath(x)}#service`) })),
+    citation: g.sources.map((x) => x.url),
+    author: ORG,
+    publisher: ORG,
   }
   return (
     <>
@@ -51,7 +60,7 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
         crumbs={[{ name: 'Home', href: '/' }, { name: 'Guides', href: '/guides' }, { name: g.title }]}
         title={g.title}
         subtitle={g.summary}
-        image={main ? serviceImage(main.id, main.category).src : undefined}
+        image={pictured ? serviceImage(pictured.id, pictured.category).src : undefined}
       />
       <section className="sec sec--tight">
         <div className="wrap with-aside">
@@ -96,6 +105,7 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
               return <p key={i}>{b.text}</p>
             })}
             <Sources sources={g.sources} />
+            <GuideLinks guides={nextGuides(g)} title="Read next" id="next-guides" />
           </article>
           <aside className="pricebox" aria-label="Services for this guide">
             <span className="lbl">{services.length > 1 ? 'Services that help' : 'Book this service'}</span>
@@ -107,6 +117,11 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
                 </li>
               ))}
             </ul>
+            {main && (
+              <p className="pricebox__note">
+                See everything in <Link href={`/services/${main.category}`}>{categoryOf(main).title}</Link>.
+              </p>
+            )}
             <Link href={quoteHref} className="btn">
               Request an estimate
             </Link>
@@ -130,13 +145,6 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
       />
       <JsonLd data={article} />
       <JsonLd data={faqLd(g.faqs)} />
-      <JsonLd
-        data={breadcrumbLd([
-          { name: 'Home', path: '/' },
-          { name: 'Guides', path: '/guides' },
-          { name: g.title, path },
-        ])}
-      />
     </>
   )
 }

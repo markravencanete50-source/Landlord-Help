@@ -3,14 +3,16 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { PageHero } from '@/components/PageHero'
 import { FaqList } from '@/components/FaqList'
+import { GuideLinks } from '@/components/GuideLinks'
 import { serviceImage } from '@/lib/service-images'
 import { JsonLd } from '@/components/JsonLd'
 import { ServicePriceTable } from '@/components/ServicePriceTable'
 import { ServiceRow } from '@/components/ServiceRow'
 import { Sources } from '@/components/Sources'
 import { SERVICES, getCategory, getService, headlinePrice, serviceTitle, servicePath, startsAt } from '@/lib/services'
-import { absoluteUrl, SITE_NAME } from '@/lib/config'
-import { breadcrumbLd, faqLd, pageMeta } from '@/lib/seo'
+import { absoluteUrl } from '@/lib/config'
+import { ORG, faqLd, pageMeta } from '@/lib/seo'
+import { costAnswer, guidesFor, legalQuestion, questionsFor } from '@/lib/topics'
 import { formatGBP } from '@/lib/pricing'
 import { depthFor } from '@/lib/service-depth'
 import type { Point } from '@/lib/service-depth'
@@ -57,8 +59,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       : `${startsAt(s) ? 'From ' : ''}${formatGBP(s.price)}${s.unit ? ` ${s.unit}` : ''}.`
   return pageMeta({
     title: serviceTitle(s),
-    description: `${s.tagline} ${priceSentence} Request a booking online.`,
+    description: `${s.tagline} ${priceSentence} See what is included, how it works and how to prepare.`,
     path: servicePath(s),
+    image: serviceImage(s.id, s.category).og,
     absolute: true,
   })
 }
@@ -73,18 +76,27 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
   const quoteHref = `/quote?services=${s.id}`
   const d = depthFor(s.id)
   if (!d) notFound()
-  const faqs = [...s.faqs, ...d.faqs]
+  const asked = [...s.faqs, ...d.faqs]
+  const faqs = [...legalQuestion(s, asked), ...asked]
+  const ask = questionsFor(s)
   const bookLabel = s.price === null ? 'Request an estimate' : 'Book this service'
   const related = s.related.map((id) => getService(id)).filter((r): r is NonNullable<typeof r> => Boolean(r))
 
   const serviceLd: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Service',
+    '@id': absoluteUrl(`${path}#service`),
     name: s.name,
     description: s.whatItIs,
     url: absoluteUrl(path),
-    serviceType: cat.title,
-    provider: { '@type': 'Organization', name: SITE_NAME, url: absoluteUrl('/') },
+    image: absoluteUrl(serviceImage(s.id, cat.id).og),
+    serviceType: s.titleName,
+    category: cat.title,
+    audience: [
+      { '@type': 'Audience', audienceType: 'Private landlords' },
+      { '@type': 'Audience', audienceType: 'Letting and estate agents' },
+    ],
+    provider: ORG,
     areaServed: { '@type': 'Country', name: 'United Kingdom' },
   }
   if (s.price !== null) {
@@ -157,7 +169,7 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
 
         <div className="doc__main">
           <section id="what" aria-labelledby="what-t">
-            <h2 id="what-t">What it is</h2>
+            <h2 id="what-t">{ask.what}</h2>
             <p>{s.whatItIs}</p>
             <h3>What&rsquo;s included</h3>
             <ul className="checks">
@@ -203,7 +215,8 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
           </section>
 
           <section id="cost" aria-labelledby="cost-t">
-            <h2 id="cost-t">What it costs</h2>
+            <h2 id="cost-t">{ask.cost}</h2>
+            <p>{costAnswer(s)}</p>
             <ServicePriceTable lines={s.pricing} />
             {s.price !== null && <p className="svc__note">Prices include VAT where it applies.</p>}
             <h3>Good to know</h3>
@@ -229,6 +242,8 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
             <h2 id="questions-t">Common questions</h2>
             <FaqList faqs={faqs} />
           </section>
+
+          <GuideLinks guides={guidesFor(s.id).slice(0, 3)} title="Read the rules in full" id="guides-t" />
 
           <Sources sources={d.sources} />
         </div>
@@ -262,14 +277,6 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
       </div>
 
       <JsonLd data={serviceLd} />
-      <JsonLd
-        data={breadcrumbLd([
-          { name: 'Home', path: '/' },
-          { name: 'Services', path: '/services' },
-          { name: cat.short, path: `/services/${cat.id}` },
-          { name: s.short, path },
-        ])}
-      />
       <JsonLd data={faqLd(faqs)} />
     </>
   )

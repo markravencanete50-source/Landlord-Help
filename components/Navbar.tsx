@@ -69,6 +69,8 @@ const AGENT_ITEMS: NavItem[] = [
 
 const GUIDE_ITEMS: NavItem[] = [
   { href: '/for-landlords', label: 'Checklist before you let' },
+  { href: '/guides/cost-of-letting-a-property', label: 'What it costs to let' },
+  { href: '/guides/register-your-rental-property', label: 'The landlord register' },
   { href: '/guides', label: 'All guides' },
 ]
 

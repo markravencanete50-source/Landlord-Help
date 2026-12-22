@@ -3,7 +3,7 @@ import { TradeForm } from '@/components/TradeForm'
 import { pageMeta } from '@/lib/seo'
 
 export const metadata = pageMeta({
-  title: 'Trade Account for Letting Agents | Monthly Invoicing | Landlord Help',
+  title: 'Trade Account for Letting Agents | Landlord Help',
   description:
     'Request a trade account for your letting or estate agency: monthly invoicing and bulk booking across properties.',
   path: '/trade-account',

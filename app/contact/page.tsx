@@ -4,7 +4,7 @@ import { pageMeta } from '@/lib/seo'
 import { CONTACT_PHONE } from '@/lib/config'
 
 export const metadata = pageMeta({
-  title: 'Contact Landlord Help | Questions, Estimates and Trade Accounts | Landlord Help',
+  title: 'Contact Landlord Help',
   description: 'Send Landlord Help a message. For prices and bookings use the estimate form; for agents, request a trade account.',
   path: '/contact',
   absolute: true,

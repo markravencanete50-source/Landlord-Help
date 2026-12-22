@@ -12,6 +12,9 @@ export const SITE_URL = (
   'https://landlord-help-theta.vercel.app'
 ).replace(/\/$/, '')
 
+/** The day the main pages (home, prices, about and so on) last changed in a way a reader would notice. */
+export const PAGES_UPDATED = '2026-12-22'
+
 export const SITE_TAGLINE = 'Every landlord service, at a price you can see before you ask'
 
 /** Single contact phone number. Leave empty to hide all phone UI. */

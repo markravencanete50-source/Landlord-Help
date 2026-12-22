@@ -914,5 +914,7 @@ export function serviceTitle(service: Service): string {
     service.price === null
       ? service.priceText ?? 'Price on request'
       : `${startsAt(service) ? 'From ' : ''}${formatGBP(service.price)}${service.unit ? ` ${service.unit}` : ''}`
-  return `${service.titleName} | ${price} | Landlord Help`
+  // Search results cut titles off at about 60 characters, so a long one leaves the site name out.
+  const title = `${service.titleName} | ${price}`
+  return title.length > 47 ? title : `${title} | Landlord Help`
 }

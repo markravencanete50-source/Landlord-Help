@@ -1,8 +1,11 @@
 // Short guides. UK law, written for England unless stated.
 // LEGAL COPY: review before launch. Rules change, so each guide carries a "check the current rules" note.
 
+import { priceOrder } from './order-price'
+import { formatGBP } from './pricing'
 import { SOURCES } from './service-depth'
 import type { Source } from './service-depth'
+import { getService, headlinePrice } from './services'
 
 export type GuideBlock =
   | { type: 'p'; text: string }
@@ -10,27 +13,118 @@ export type GuideBlock =
   | { type: 'h2'; text: string }
   | { type: 'table'; head: string[]; rows: string[][] }
 
+export const TOPICS = ['Law and registration', 'Safety certificates', 'Costs and deposits'] as const
+
 export type Guide = {
   slug: string
+  topic: (typeof TOPICS)[number]
   title: string
   metaTitle: string
   summary: string
   description: string
   /** Services this guide leads to. The first is the main one. */
   serviceIds: string[]
+  /** Service whose photograph suits this guide, when it is not the main one. */
+  photo?: string
   sources: Source[]
   faqs: { q: string; a: string }[]
   body: GuideBlock[]
 }
 
+// ---- the cost guide is worked out from the live price list, so it can never disagree with the service pages
+const gbp = (id: string) => headlinePrice(getService(id)!).replace(/\u00a0/g, ' ')
+const total = (services: string[], bedrooms: number) => priceOrder(services, [{ bedrooms: String(bedrooms) }]).total
+const LEGAL_CHECKS = ['gas-safety', 'eicr', 'epc']
+const REGISTER_FEE = 65
+/** The three checks spread over how long each one lasts, plus the register fee. */
+const perYear = (beds: number, gas: boolean) =>
+  Math.round((gas ? total(['gas-safety'], beds) : 0) + total(['eicr'], beds) / 5 + total(['epc'], beds) / 10 + REGISTER_FEE)
+const HOMES: [string, number, boolean][] = [
+  ['1-bedroom flat, no gas', 1, false],
+  ['2-bedroom flat with gas', 2, true],
+  ['3-bedroom house with gas', 3, true],
+  ['4-bedroom house with gas', 4, true],
+]
+
+const COST_GUIDE: Guide = {
+  slug: 'cost-of-letting-a-property',
+  topic: 'Costs and deposits',
+  title: 'What it costs to let a property',
+  metaTitle: 'What It Costs to Let a Property: Landlord Price Guide',
+  summary: 'What the legal checks cost, what is optional, and worked totals for four sizes of home.',
+  description: `The legal checks for a 2-bedroom rental with gas cost from ${formatGBP(total(LEGAL_CHECKS, 2))}. See each price, how often you pay it and totals by property size.`,
+  serviceIds: ['gas-safety', 'eicr', 'epc', 'inventory-handover', 'referencing-service', 'document-tenancy-checks'],
+  photo: 'rent-guarantee',
+  sources: [SOURCES.gasLandlords, SOURCES.electrical, SOURCES.epc, SOURCES.register, SOURCES.fees],
+  faqs: [
+    { q: 'How much do the legal checks cost for a rental property?', a: `For a 2-bedroom home with gas, from ${formatGBP(total(LEGAL_CHECKS, 2))} with Landlord Help: a gas safety certificate, an EICR and an EPC. Without gas it is from ${formatGBP(total(['eicr', 'epc'], 2))}.` },
+    { q: 'Do I pay for all of them every year?', a: 'No. The gas safety check is yearly, an EICR is needed at least every 5 years and an EPC lasts 10 years. The landlord register in England is a yearly fee.' },
+    { q: 'Can I charge the tenant for any of this?', a: 'No. In England the landlord or agent pays for certificates, referencing, inventories and tenancy paperwork. The Tenant Fees Act limits what tenants can be asked to pay.' },
+  ],
+  body: [
+    { type: 'p', text: `The three legal checks for a 2-bedroom rental with gas cost from ${formatGBP(total(LEGAL_CHECKS, 2))}: a gas safety certificate, an electrical report (EICR) and an energy certificate (EPC). Everything else depends on how much of the letting you do yourself. The prices here are our own and include VAT where it applies.` },
+    { type: 'h2', text: 'What the legal checks cost' },
+    {
+      type: 'table',
+      head: ['Check', 'Price', 'How often'],
+      rows: [
+        ['Gas safety certificate', gbp('gas-safety'), 'Every 12 months, if there is gas'],
+        ['EICR', `${formatGBP(total(['eicr'], 1))} for 1 bedroom, ${formatGBP(total(['eicr'], 2))} for 2`, 'At least every 5 years'],
+        ['EPC', gbp('epc'), 'Every 10 years'],
+        ['Landlord register', `${formatGBP(REGISTER_FEE)}, paid to the government`, 'Every year, for each property in England'],
+      ],
+    },
+    { type: 'h2', text: 'Total for your size of property' },
+    {
+      type: 'table',
+      head: ['Property', 'All checks at once', 'Average per year'],
+      rows: HOMES.map(([name, beds, gas]) => [name, `from ${formatGBP(total(gas ? LEGAL_CHECKS : ['eicr', 'epc'], beds))}`, `about ${formatGBP(perYear(beds, gas))}`]),
+    },
+    { type: 'p', text: 'The yearly average spreads each check over how long it lasts and adds the register fee. It leaves out repairs, which are the part nobody can price in advance.' },
+    { type: 'h2', text: 'What it costs to find and check a tenant' },
+    {
+      type: 'table',
+      head: ['Job', 'Price', 'Do you have to?'],
+      rows: [
+        ['Portal advertising', gbp('portal-advertising'), 'No. You can find a tenant yourself'],
+        ['Photos and floor plan', gbp('photos-floorplans'), 'No, but listings depend on them'],
+        ['Accompanied viewings', gbp('accompanied-viewings'), 'No. Useful if you live far away'],
+        ['Tenant referencing', gbp('referencing-service'), 'No, but rent guarantee cover usually needs it'],
+        ['Tenancy agreement', gbp('document-tenancy-checks'), 'Written tenancy details are required. We can prepare them'],
+        ['Inventory and handover', gbp('inventory-handover'), 'No, but it is your main evidence in a deposit dispute'],
+      ],
+    },
+    { type: 'h2', text: 'Costs that are easy to forget' },
+    {
+      type: 'ul',
+      items: [
+        'Smoke alarms, and carbon monoxide alarms where they are needed. They must work on the day the tenancy starts.',
+        'A selective or HMO licence, if your council requires one. Fees are set by each council.',
+        'Fixing anything the electrical report marks as dangerous, normally within 28 days.',
+        'Landlord insurance. A standard home policy usually does not cover a let property.',
+      ],
+    },
+    { type: 'h2', text: 'How to spend less' },
+    {
+      type: 'ul',
+      items: [
+        'Check the dates you already have. An EPC lasts 10 years, so the last one may still be valid.',
+        'Book the gas check in the 2 months before it runs out. You keep the same renewal date and lose nothing.',
+        'Do the parts you have time for, such as viewings, and pay only for the ones you do not.',
+      ],
+    },
+  ],
+}
+
 export const GUIDES: Guide[] = [
   {
     slug: 'register-your-rental-property',
+    topic: 'Law and registration',
     title: 'The landlord register: dates, cost and documents',
-    metaTitle: 'Landlord Register England | Dates by Region, £65 Fee, Documents | Landlord Help',
+    metaTitle: 'Landlord Register England: Dates by Region and £65 Fee',
     summary: 'When your region opens, what it costs, and the certificates you need before you start.',
     description:
-      'Landlords in England must register each rental property. See the dates for every region, the £65 yearly fee, the gas, electrical and EPC evidence you need, and the penalties.',
+      'Every rental property in England must be registered. See your region’s dates, the £65 yearly fee, the certificates you need and the penalties.',
     serviceIds: ['gas-safety', 'eicr', 'epc'],
     sources: [SOURCES.register, SOURCES.rra],
     faqs: [
@@ -79,11 +173,12 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: 'renters-rights-act-for-landlords',
+    topic: 'Law and registration',
     title: "Renters' Rights Act: what landlords need to do",
-    metaTitle: "Renters' Rights Act for Landlords | What Changed in 2026 | Landlord Help",
+    metaTitle: "Renters' Rights Act for Landlords: What Changed in 2026",
     summary: 'Rolling tenancies, no Section 21, new paperwork and higher penalties, explained in plain English.',
     description:
-      "What the Renters' Rights Act changed for private landlords in England from 1 May 2026: rolling tenancies, possession, rent increases, pets, written information and penalties.",
+      "What changed for private landlords in England on 1 May 2026: rolling tenancies, possession, rent increases, pets, written information and penalties.",
     serviceIds: ['document-tenancy-checks', 'referencing-service', 'mid-tenancy-inspection'],
     sources: [SOURCES.rra, SOURCES.written, SOURCES.notice, SOURCES.rentIncrease, SOURCES.advance],
     faqs: [
@@ -140,8 +235,9 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: 'deposit-dispute-evidence',
+    topic: 'Costs and deposits',
     title: 'Deposit disputes: the evidence that decides them',
-    metaTitle: 'Deposit Dispute Evidence for Landlords | What Adjudicators Want | Landlord Help',
+    metaTitle: 'Deposit Dispute Evidence: What Landlords Must Prove',
     summary: 'Who has to prove what, which documents matter, and how fair wear and tear is judged.',
     description:
       'How tenancy deposit disputes are decided, what evidence landlords and agents need, how fair wear and tear works, and why claims fail.',
@@ -200,8 +296,9 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: 'landlord-gas-safety-rules',
+    topic: 'Safety certificates',
     title: 'Landlord gas safety rules',
-    metaTitle: 'Landlord Gas Safety Rules Explained | Annual CP12 Check | Landlord Help',
+    metaTitle: 'Landlord Gas Safety Rules: The Annual CP12 Check',
     summary: 'Annual checks, who can do them, who must receive the certificate and how long to keep it.',
     description:
       'What landlords in Great Britain must do about gas safety: the annual check by a Gas Safe registered engineer, giving tenants the certificate and keeping records.',
@@ -263,11 +360,12 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: 'eicr-every-five-years',
+    topic: 'Safety certificates',
     title: 'EICR: the 5-year electrical safety check',
-    metaTitle: 'EICR for Landlords | Required Every 5 Years in England | Landlord Help',
+    metaTitle: 'EICR Rules for Landlords: Every 5 Years in England',
     summary: 'What an EICR is, how often it is needed in England, and what to do with the report.',
     description:
-      'Landlords in England must have the electrical installation inspected and tested at least every 5 years. What an EICR covers, who gets a copy, and what happens if faults are found.',
+      'Rental homes in England need an electrical inspection at least every 5 years. What an EICR covers, who gets a copy and what happens if it finds faults.',
     serviceIds: ['eicr'],
     sources: [SOURCES.electrical, SOURCES.register],
     faqs: [
@@ -319,11 +417,12 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: 'epc-minimum-rating-e',
+    topic: 'Safety certificates',
     title: 'EPCs and the minimum rating of E',
-    metaTitle: 'EPC for Landlords | Minimum Rating E in England and Wales | Landlord Help',
+    metaTitle: 'EPC Rules for Landlords: The Minimum Rating of E',
     summary: 'When you need an EPC, what the minimum rating is and where exemptions fit.',
     description:
-      'Landlords in England and Wales need a valid EPC before marketing a property, and new lets generally need a rating of E or above. How long an EPC lasts and what exemptions exist.',
+      'You need a valid EPC before marketing a rental, and usually a rating of E or above. How long an EPC lasts and which exemptions exist.',
     serviceIds: ['epc'],
     sources: [SOURCES.epc, SOURCES.mees, SOURCES.register],
     faqs: [
@@ -367,6 +466,7 @@ export const GUIDES: Guide[] = [
       },
     ],
   },
+  COST_GUIDE,
 ]
 
 export function getGuide(slug: string): Guide | undefined {

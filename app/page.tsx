@@ -10,9 +10,9 @@ import { CATEGORIES, getService, headlinePrice, servicePath, servicesIn } from '
 import './home.css'
 
 export const metadata = pageMeta({
-  title: 'Landlord Services at Fixed Prices | Gas Safety, EICR, EPC, Inventories | Landlord Help',
+  title: 'Landlord Services With Prices Up Front | Landlord Help',
   description:
-    'Every landlord service priced up front: gas safety certificates, EICRs, EPCs, inventories, referencing and more. For landlords and letting agents. Request an estimate in minutes.',
+    'Gas safety certificates, EICRs, EPCs, inventories and tenant referencing, each with its price shown. For landlords and letting agents across the UK.',
   path: '/',
   absolute: true,
 })

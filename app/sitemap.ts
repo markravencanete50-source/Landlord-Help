@@ -1,15 +1,15 @@
 import type { MetadataRoute } from 'next'
-import { absoluteUrl } from '@/lib/config'
-import { CATEGORIES, SERVICES, servicePath } from '@/lib/services'
+import { absoluteUrl, PAGES_UPDATED } from '@/lib/config'
 import { GUIDES } from '@/lib/guides'
+import { REVIEWED_ON } from '@/lib/service-depth'
+import { CATEGORIES, SERVICES, servicePath } from '@/lib/services'
 
+// The dates are the real ones. Search engines stop trusting a sitemap that says everything changed today.
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date()
   const fixed = ['/', '/services', '/what-you-need', '/for-agents', '/for-landlords', '/quote', '/trade-account', '/guides', '/about', '/contact', '/privacy', '/terms']
+  const checked = [...CATEGORIES.map((c) => `/services/${c.id}`), ...SERVICES.map(servicePath), ...GUIDES.map((g) => `/guides/${g.slug}`)]
   return [
-    ...fixed.map((p) => ({ url: absoluteUrl(p), lastModified: now, priority: p === '/' ? 1 : 0.7 })),
-    ...CATEGORIES.map((c) => ({ url: absoluteUrl(`/services/${c.id}`), lastModified: now, priority: 0.8 })),
-    ...SERVICES.map((s) => ({ url: absoluteUrl(servicePath(s)), lastModified: now, priority: 0.9 })),
-    ...GUIDES.map((g) => ({ url: absoluteUrl(`/guides/${g.slug}`), lastModified: now, priority: 0.6 })),
+    ...fixed.map((p) => ({ url: absoluteUrl(p), lastModified: PAGES_UPDATED })),
+    ...checked.map((p) => ({ url: absoluteUrl(p), lastModified: REVIEWED_ON.iso })),
   ]
 }
