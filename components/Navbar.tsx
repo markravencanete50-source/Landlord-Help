@@ -29,29 +29,23 @@ function NavDropdown({ label, href, items, active }: { label: string; href: stri
 }
 
 const SERVICE_ITEMS: NavItem[] = [
-  { href: '/services', label: 'All services' },
+  { href: '/services', label: 'All services and prices' },
   ...CATEGORIES.map((c) => ({ href: `/services/${c.id}`, label: c.short })),
 ]
 
 const AGENT_ITEMS: NavItem[] = [
-  { href: '/for-agents', label: 'Outsource to us' },
+  { href: '/for-agents', label: 'How outsourcing works' },
   { href: '/trade-account', label: 'Open a trade account' },
-  { href: '/for-agents#rate-card', label: 'Trade rate card' },
-  { href: '/quote?audience=agent', label: 'Get a trade quote' },
 ]
 
-const LANDLORD_ITEMS: NavItem[] = [
-  { href: '/for-landlords', label: 'Before you let' },
-  { href: '/pricing', label: 'Prices' },
-  { href: '/guides', label: 'Landlord guides' },
-  { href: '/quote?audience=landlord', label: 'Get a quote' },
+const GUIDE_ITEMS: NavItem[] = [
+  { href: '/for-landlords', label: 'Checklist before you let' },
+  { href: '/guides', label: 'All guides' },
 ]
 
 const ABOUT_ITEMS: NavItem[] = [
   { href: '/about', label: 'About Landlord Help' },
   { href: '/contact', label: 'Contact' },
-  { href: '/terms', label: 'Terms' },
-  { href: '/privacy', label: 'Privacy' },
 ]
 
 export function Navbar() {
@@ -94,16 +88,10 @@ export function Navbar() {
         </button>
 
         <div id="lh-nav-links" className={`lh-nav__links${open ? ' lh-nav__links--open' : ''}`}>
-          <NavDropdown label="Services" href="/services" items={SERVICE_ITEMS} active={is('/services')} />
-          <NavDropdown label="For Agents" href="/for-agents" items={AGENT_ITEMS} active={is('/for-agents') || is('/trade-account')} />
-          <NavDropdown label="For Landlords" href="/for-landlords" items={LANDLORD_ITEMS} active={is('/for-landlords')} />
-          <Link href="/pricing" className="lh-nav__link" aria-current={is('/pricing') ? 'page' : undefined}>
-            Pricing
-          </Link>
-          <Link href="/guides" className="lh-nav__link" aria-current={is('/guides') ? 'page' : undefined}>
-            Guides
-          </Link>
-          <NavDropdown label="About Us" href="/about" items={ABOUT_ITEMS} active={is('/about') || is('/contact')} />
+          <NavDropdown label="Services and prices" href="/services" items={SERVICE_ITEMS} active={is('/services')} />
+          <NavDropdown label="For agents" href="/for-agents" items={AGENT_ITEMS} active={is('/for-agents') || is('/trade-account')} />
+          <NavDropdown label="Guides" href="/guides" items={GUIDE_ITEMS} active={is('/guides') || is('/for-landlords')} />
+          <NavDropdown label="About" href="/about" items={ABOUT_ITEMS} active={is('/about') || is('/contact')} />
           <Link href="/quote" className="nav-btn-primary">
             Get a quote
           </Link>

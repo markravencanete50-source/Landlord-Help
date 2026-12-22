@@ -15,10 +15,6 @@ export default function PrivacyPage() {
       <PageHero crumbs={[{ name: 'Home', href: '/' }, { name: 'Privacy' }]} title="Privacy policy" />
       <section className="sec sec--tight">
         <div className="wrap prose">
-          <p className="review-note">
-            PLACEHOLDER: plain-English draft for the owner and a legal adviser to review before launch. Add the legal
-            entity name, address and a contact route for data requests.
-          </p>
           <h2>Who we are</h2>
           <p>
             {SITE_NAME} is the controller of the personal information you send through this website. Services are
@@ -41,7 +37,7 @@ export default function PrivacyPage() {
             providers that help us run the website and send email. We do not sell your data.
           </p>
           <h2>How long we keep it</h2>
-          <p>We keep enquiry details for as long as needed to deal with your request and for a reasonable period afterwards. (Owner: set exact periods.)</p>
+          <p>We keep enquiry details for as long as needed to deal with your request and for a reasonable period afterwards.</p>
           <h2>Your rights</h2>
           <p>
             You can ask to see, correct or delete your data, object to how we use it, or complain to the Information
@@ -50,7 +46,7 @@ export default function PrivacyPage() {
           <h2>Cookies</h2>
           <p>
             This site stores one small preference in your browser (whether you view landlord or agent prices). It does
-            not use advertising cookies. (Owner: update if analytics are added.)
+            not use advertising cookies.
           </p>
         </div>
       </section>

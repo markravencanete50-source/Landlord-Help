@@ -1,7 +1,9 @@
 // Sends lead emails with Resend (REST API). No SDK dependency.
 // Nothing is sent, and the API returns 503, unless RESEND_API_KEY and LEADS_TO_EMAIL are set.
 
-export const NOT_CONFIGURED_MESSAGE = 'We could not send this right now, please email or call us.'
+import { SEND_FAILED_MESSAGE } from './config'
+
+export const NOT_CONFIGURED_MESSAGE = SEND_FAILED_MESSAGE
 
 export function emailConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY && process.env.LEADS_TO_EMAIL)

@@ -32,7 +32,6 @@ export function PageHero({ crumbs, eyebrow, title, subtitle, note, ctas = [], im
   const hasRight = Boolean(image || aside)
   return (
     <section className={`${styles.hero}${hasRight ? '' : ` ${styles.compact}`} on-dark`}>
-      <span className={styles.orb} aria-hidden="true" />
       <div className={`${styles.grid}${hasRight ? '' : ` ${styles.single}`}`}>
         <div className={styles.text}>
           {crumbs && <Breadcrumbs items={crumbs} />}

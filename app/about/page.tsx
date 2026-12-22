@@ -20,7 +20,7 @@ export default function AboutPage() {
         title="Services you can price in a minute"
         subtitle="Landlord Help sells the jobs landlords and agents actually need, one at a time, at a price you can see before you ask."
         ctas={[
-          { label: 'See all prices', href: '/pricing' },
+          { label: 'See all prices', href: '/services' },
           { label: 'Get a quote', href: '/quote', variant: 'ghost' },
         ]}
       />
@@ -51,8 +51,8 @@ export default function AboutPage() {
       </section>
       <CtaBand
         title="See the prices."
-        text="Every service is priced on its own page and in one table."
-        primary={{ href: '/pricing', label: 'See all prices' }}
+        text="Every service is priced on its own page and in one list."
+        primary={{ href: '/services', label: 'See all prices' }}
         secondary={{ href: '/quote', label: 'Get a quote' }}
       />
     </>

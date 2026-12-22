@@ -2,11 +2,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { PageHero } from '@/components/PageHero'
+import { Aud } from '@/components/Aud'
+import { ServicePrice } from '@/components/ServicePrice'
 import { FaqList } from '@/components/FaqList'
 import { JsonLd } from '@/components/JsonLd'
 import { CtaBand } from '@/components/ServiceCta'
 import { GUIDES, getGuide } from '@/lib/guides'
-import { getService, servicePath, headlinePrice } from '@/lib/services'
+import { getService, servicePath } from '@/lib/services'
 import { absoluteUrl, SITE_NAME } from '@/lib/config'
 import { breadcrumbLd, faqLd, pageMeta } from '@/lib/seo'
 
@@ -47,11 +49,11 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
         subtitle={g.summary}
       />
       <section className="sec sec--tight">
-        <div className="wrap two-col">
+        <div className="wrap with-aside">
           <article className="prose">
             <p className="review-note">
               General information for England unless stated, not legal advice. Rules change, so check GOV.UK for the
-              current position. (Owner: review before launch.)
+              current position.
             </p>
             {g.body.map((b, i) => {
               if (b.type === 'h2') return <h2 key={i}>{b.text}</h2>
@@ -67,7 +69,7 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
             })}
           </article>
           {service && (
-            <aside className="pricebox" style={{ position: 'sticky', top: 130 }} aria-label="Related service">
+            <aside className="pricebox" aria-label="Related service">
               <div>
                 <span className="lbl">Book this service</span>
                 <span className="mid">
@@ -75,8 +77,12 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
                 </span>
               </div>
               <div>
-                <span className="lbl">Landlord price</span>
-                <span className="big">{headlinePrice(service)}</span>
+                <span className="lbl">
+                  <Aud landlord="Landlord price" agent="Trade price" />
+                </span>
+                <span className="big">
+                  <ServicePrice service={service} />
+                </span>
               </div>
               <div className="btn-row">
                 <Link href={`/quote?services=${service.id}`} className="btn">
@@ -91,8 +97,8 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
         </div>
       </section>
       <section className="sec sec--light" aria-labelledby="gfaq">
-        <div className="wrap">
-          <h2 id="gfaq" className="sec-title" style={{ marginBottom: 24 }}>
+        <div className="wrap faq-layout">
+          <h2 id="gfaq" className="sec-title sec-title--sm">
             Quick answers
           </h2>
           <FaqList faqs={g.faqs} />

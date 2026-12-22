@@ -5,11 +5,14 @@ import { PageHero } from '@/components/PageHero'
 import { FaqList } from '@/components/FaqList'
 import { JsonLd } from '@/components/JsonLd'
 import { ServicePriceTable } from '@/components/ServicePriceTable'
-import { CtaBand } from '@/components/ServiceCta'
-import { SERVICES, getCategory, getService, headlinePrice, serviceTitle, servicePath } from '@/lib/services'
+import { ServicePrice } from '@/components/ServicePrice'
+import { ServiceRow } from '@/components/ServiceRow'
+import { Aud } from '@/components/Aud'
+import { AudienceSwitch } from '@/components/AudienceSwitch'
+import { SERVICES, getCategory, getService, serviceTitle, servicePath, startsAt } from '@/lib/services'
 import { absoluteUrl, SITE_NAME } from '@/lib/config'
 import { breadcrumbLd, faqLd, pageMeta } from '@/lib/seo'
-import { formatGBP, tradePrice } from '@/lib/pricing'
+import { discountPercent, formatGBP } from '@/lib/pricing'
 
 type Params = { category: string; service: string }
 
@@ -26,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const priceSentence =
     s.price === null
       ? 'Quote on request.'
-      : `${s.from ? 'From ' : ''}${formatGBP(s.price)}${s.unit ? ` ${s.unit}` : ''}, with trade pricing for letting agents.`
+      : `${startsAt(s) ? 'From ' : ''}${formatGBP(s.price)}${s.unit ? ` ${s.unit}` : ''}, with trade pricing for letting agents.`
   return pageMeta({
     title: serviceTitle(s),
     description: `${s.tagline} ${priceSentence} Request a booking online.`,
@@ -43,6 +46,7 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
 
   const path = servicePath(s)
   const quoteHref = `/quote?services=${s.id}`
+  const bookLabel = s.price === null ? 'Get a quote' : 'Book this service'
   const related = s.related.map((id) => getService(id)).filter((r): r is NonNullable<typeof r> => Boolean(r))
 
   const serviceLd: Record<string, unknown> = {
@@ -60,7 +64,7 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
       '@type': 'Offer',
       priceCurrency: 'GBP',
       url: absoluteUrl(path),
-      ...(s.from
+      ...(startsAt(s)
         ? { priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'GBP', minPrice: s.price } }
         : { price: s.price }),
     }
@@ -75,116 +79,96 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
           { name: cat.short, href: `/services/${cat.id}` },
           { name: s.short },
         ]}
-        eyebrow={cat.title}
         title={s.name}
         subtitle={s.tagline}
         aside={
           <aside className="pricebox" aria-label="Price">
             <div>
-              <span className="lbl">{s.price === null ? 'Price' : 'Landlord price'}</span>
-              <span className="big">{s.price === null ? 'Quote' : headlinePrice(s)}</span>
+              <span className="lbl">{s.price === null ? 'Price' : <Aud landlord="Landlord price" agent="Trade price" />}</span>
+              <span className="big">
+                <ServicePrice service={s} />
+              </span>
             </div>
-            {s.price !== null && (
-              <div className="trade">
-                <span className="lbl">Trade price for letting agents</span>
-                <span className="mid">
-                  {s.from ? 'from ' : ''}
-                  {formatGBP(tradePrice(s.price))}
-                  {s.unit ? ` ${s.unit}` : ''}
-                </span>
-              </div>
-            )}
-            <div className="btn-row">
-              <Link href={quoteHref} className="btn">
-                {s.price === null ? 'Get a quote' : 'Book this service'}
-              </Link>
-              {s.price !== null && (
-                <Link href={`/quote?services=${s.id}&audience=agent`} className="btn btn--ghost">
-                  Get a trade quote
-                </Link>
-              )}
-            </div>
+            <Link href={quoteHref} className="btn">
+              {bookLabel}
+            </Link>
+            <p className="pricebox__note">Nothing is charged online. We confirm the price and date first.</p>
+            {s.price !== null && <AudienceSwitch />}
           </aside>
         }
       />
 
-      <section className="svc-detail" aria-labelledby="what-title">
-        <div className="svc-detail__in">
-          <div className="svc-card" data-reveal="">
-            <div className="as-detail-grid">
-              <div>
-                <h2 id="what-title" className="as-label">
-                  What it is
-                </h2>
-                <p className="as-text">{s.whatItIs}</p>
-                <div className="svc-audience">
-                  <div className="info-card info-card--agent">
-                    <h3>For letting agents</h3>
-                    <p>{s.forAgents}</p>
-                  </div>
-                  <div className="info-card info-card--landlord">
-                    <h3>For landlords</h3>
-                    <p>{s.forLandlords}</p>
-                  </div>
-                </div>
-                <h2 className="as-label as-label--next">What&rsquo;s included</h2>
-                <ul className="as-incl">
-                  {s.included.map((i) => (
-                    <li key={i}>{i}</li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <ServicePriceTable lines={s.pricing} />
-                <div className="as-know">
-                  <h2 className="as-know__label">Good to know</h2>
-                  <ul>
-                    {s.goodToKnow.map((g) => (
-                      <li key={g}>{g}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-            <div className="as-order">
-              <Link href={quoteHref} className="btn">
-                {s.price === null ? 'Get a quote' : 'Book this service'}
-              </Link>
-              <Link href="/pricing" className="textlink">
-                See all prices
-              </Link>
-            </div>
+      <section className="sec sec--tight" aria-labelledby="what-title">
+        <div className="wrap svc">
+          <div className="svc__main">
+            <h2 id="what-title">What it is</h2>
+            <p>{s.whatItIs}</p>
+            <p>
+              <Aud landlord={s.forLandlords} agent={s.forAgents} />
+            </p>
+            <h2>What&rsquo;s included</h2>
+            <ul className="checks">
+              {s.included.map((i) => (
+                <li key={i}>{i}</li>
+              ))}
+            </ul>
           </div>
-
-          <div className="svc-block" aria-labelledby="faq-title">
-            <h2 id="faq-title">Common questions</h2>
-            <FaqList faqs={s.faqs} />
+          <div className="svc__side">
+            <h2>Price breakdown</h2>
+            <ServicePriceTable lines={s.pricing} />
+            {s.price !== null && (
+              <p className="svc__note">
+                <Aud
+                  landlord="Prices include VAT where it applies."
+                  agent={`Trade prices are ${discountPercent}% below the landlord price and need a trade account. Prices include VAT where it applies.`}
+                />
+              </p>
+            )}
+            <h2>Good to know</h2>
+            <ul className="bullets">
+              {s.goodToKnow.map((g) => (
+                <li key={g}>{g}</li>
+              ))}
+            </ul>
           </div>
-
-          {related.length > 0 && (
-            <div className="svc-block" aria-labelledby="rel-title">
-              <h2 id="rel-title">Often booked with</h2>
-              <ul className="related">
-                {related.map((r) => (
-                  <li key={r.id}>
-                    <Link href={servicePath(r)}>
-                      <span>{r.name}</span>
-                      <span>{headlinePrice(r)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
         </div>
       </section>
 
-      <CtaBand
-        title={s.price === null ? 'Tell us what you need.' : 'Ready to book?'}
-        text="Send a request and our team will confirm the price and the date. Nothing is charged online."
-        primary={{ href: quoteHref, label: s.price === null ? 'Get a quote' : 'Book this service' }}
-        secondary={{ href: '/trade-account', label: 'Open a trade account' }}
-      />
+      <section className="sec sec--light sec--tight" aria-labelledby="faq-title">
+        <div className="wrap faq-layout">
+          <h2 id="faq-title" className="sec-title sec-title--sm">
+            Common questions
+          </h2>
+          <FaqList faqs={s.faqs} />
+        </div>
+      </section>
+
+      {related.length > 0 && (
+        <section className="sec sec--tight" aria-labelledby="rel-title">
+          <div className="wrap">
+            <h2 id="rel-title" className="sec-title sec-title--sm">
+              Often booked with
+            </h2>
+            <ul className="plist">
+              {related.map((r) => (
+                <ServiceRow key={r.id} service={r} />
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      <div className="bookbar">
+        <p>
+          <span>{s.short}</span>
+          <strong>
+            <ServicePrice service={s} />
+          </strong>
+        </p>
+        <Link href={quoteHref} className="btn">
+          {s.price === null ? 'Get a quote' : 'Book'}
+        </Link>
+      </div>
 
       <JsonLd data={serviceLd} />
       <JsonLd

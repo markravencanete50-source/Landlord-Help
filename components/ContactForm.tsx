@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { SEND_FAILED_MESSAGE } from '@/lib/config'
 import { Field, FormStatus, describedBy } from './formParts'
 import { isEmail, type FieldErrors } from '@/lib/validation'
 
@@ -41,10 +42,10 @@ export function ContactForm() {
       }
       setStatus('error')
       setErrors(json.errors ?? {})
-      setMessage(json.message || 'We could not send this right now, please email or call us.')
+      setMessage(json.message || SEND_FAILED_MESSAGE)
     } catch {
       setStatus('error')
-      setMessage('We could not send this right now, please email or call us.')
+      setMessage(SEND_FAILED_MESSAGE)
     }
   }
 

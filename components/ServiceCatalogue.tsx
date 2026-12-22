@@ -2,139 +2,97 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { AudienceSwitch } from './AudienceSwitch'
 import { useAudience } from '@/lib/audience'
-import { discountPercent, formatGBP, lineText, priceFor } from '@/lib/pricing'
-import { CATEGORIES, servicePath, servicesIn } from '@/lib/services'
-import type { Service } from '@/lib/services'
+import { discountPercent } from '@/lib/pricing'
+import { CATEGORIES, servicesIn } from '@/lib/services'
+import type { CategoryId, Service } from '@/lib/services'
+import { AudienceSwitch } from './AudienceSwitch'
+import { ServiceRow } from './ServiceRow'
 
-function CardPrice({ s, audience }: { s: Service; audience: 'landlord' | 'agent' }) {
-  const note = s.price === null ? s.priceText ?? 'Quote on request' : [s.from ? 'From' : '', s.unit ?? ''].filter(Boolean).join(' ') || 'Fixed price'
-  return (
-    <div className="as-card__price">
-      <div className="as-card__fig">{s.price === null ? 'Quote' : formatGBP(priceFor(s.price, audience))}</div>
-      <div className="as-card__unit">{note}</div>
-    </div>
-  )
+const matches = (s: Service, categoryTitle: string, words: string[]) => {
+  const text = `${s.name} ${s.short} ${s.tagline} ${s.whatItIs} ${categoryTitle}`.toLowerCase()
+  return words.every((w) => text.includes(w))
 }
 
-/** The catalogue: a category jump bar and one expandable card per service, in the House of Lettings style. */
+/** Every service and price in one list, with a search box, category filter and landlord / trade switch. */
 export function ServiceCatalogue() {
   const audience = useAudience()
-  const [open, setOpen] = useState<string | null>(null)
-  const toggle = (id: string) => setOpen((cur) => (cur === id ? null : id))
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState<CategoryId | 'all'>('all')
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  const groups = CATEGORIES.filter((c) => category === 'all' || c.id === category)
+    .map((c) => ({ c, list: servicesIn(c.id).filter((s) => matches(s, c.title, words)) }))
+    .filter((g) => g.list.length > 0)
+  const count = groups.reduce((n, g) => n + g.list.length, 0)
+  const clear = () => {
+    setQuery('')
+    setCategory('all')
+  }
+
   return (
-    <>
-      <div className="as-jump-bar">
-        <div className="as-jump-inner">
-          {CATEGORIES.map((c) => (
-            <a key={c.id} href={`#${c.id}`} className="as-jump-link">
-              {c.title}
-            </a>
-          ))}
-        </div>
-      </div>
-
-      <section className="as-section" aria-label="Services by group">
-        <div className="as-section-in">
-          <div className="toggle-row">
-            <AudienceSwitch variant="light" />
-            <p className="small soft" style={{ margin: 0 }} aria-live="polite">
-              {audience === 'agent'
-                ? `Trade prices shown, ${discountPercent}% below the landlord price.`
-                : 'Landlord prices shown. Letting agents can switch to trade prices.'}
-            </p>
+    <section className="sec sec--light sec--tight" aria-label="Services and prices">
+      <div className="wrap">
+        <div className="ptools">
+          <div className="field ptools__search">
+            <label htmlFor="svc-search">Find a service</label>
+            <input
+              id="svc-search"
+              type="search"
+              className="input"
+              placeholder="Try gas, deposit or photos"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              autoComplete="off"
+            />
           </div>
-          {CATEGORIES.map((c, ci) => (
-            <div key={c.id} id={c.id} className="as-cat">
-              <div className="as-cat__head">
-                <div className="as-cat__title">
-                  <span className="as-cat__num">{ci + 1}</span>
-                  <h2>
-                    <Link href={`/services/${c.id}`}>{c.title}</Link>
-                  </h2>
-                </div>
-                <p className="as-cat__blurb">{c.blurb}</p>
-              </div>
-              <div className="as-list">
-                {servicesIn(c.id).map((s) => {
-                  const isOpen = open === s.id
-                  return (
-                    <div key={s.id} className={`as-card${isOpen ? ' is-open' : ''}`}>
-                      <button
-                        type="button"
-                        className="as-card__head"
-                        onClick={() => toggle(s.id)}
-                        aria-expanded={isOpen}
-                        aria-controls={`panel-${s.id}`}
-                      >
-                        <div className="as-card__main">
-                          <div className="as-card__name">{s.name}</div>
-                          <div className="as-card__tag">{s.tagline}</div>
-                        </div>
-                        <CardPrice s={s} audience={audience} />
-                        <span className="as-card__chev" aria-hidden="true">
-                          &#9662;
-                        </span>
-                      </button>
-
-                      <div className="as-card__body" id={`panel-${s.id}`} role="region" aria-label={`${s.name} details`}>
-                        <div className="as-detail-grid">
-                          <div>
-                            <div className="as-label">What it is</div>
-                            <p className="as-text">{s.whatItIs}</p>
-                            <p className="as-aud">
-                              <strong>{audience === 'agent' ? 'For letting agents' : 'For landlords'}</strong>
-                              {audience === 'agent' ? s.forAgents : s.forLandlords}
-                            </p>
-                            <div className="as-label as-label--next">What&rsquo;s included</div>
-                            <ul className="as-incl">
-                              {s.included.map((item) => (
-                                <li key={item}>{item}</li>
-                              ))}
-                            </ul>
-                          </div>
-                          <div>
-                            <div className="as-pricing">
-                              <div className="as-pricing__label">Pricing</div>
-                              <table className="as-price-table">
-                                <tbody>
-                                  {s.pricing.map((line) => (
-                                    <tr key={line.label}>
-                                      <td>{line.label}</td>
-                                      <td>{lineText(line, audience)}</td>
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
-                            </div>
-                            <div className="as-know">
-                              <div className="as-know__label">Good to know</div>
-                              <ul>
-                                {s.goodToKnow.map((note) => (
-                                  <li key={note}>{note}</li>
-                                ))}
-                              </ul>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="as-order">
-                          <Link href={`/quote?services=${s.id}&audience=${audience}`} className="btn">
-                            {s.price === null ? 'Get a quote' : 'Book this service'}
-                          </Link>
-                          <Link href={servicePath(s)} className="textlink">
-                            Full details and questions
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
+          <AudienceSwitch variant="light" />
+        </div>
+        <div className="pfilter" role="group" aria-label="Filter by type of service">
+          <button type="button" aria-pressed={category === 'all'} onClick={() => setCategory('all')}>
+            All
+          </button>
+          {CATEGORIES.map((c) => (
+            <button key={c.id} type="button" aria-pressed={category === c.id} onClick={() => setCategory(c.id)}>
+              {c.short}
+            </button>
           ))}
         </div>
-      </section>
-    </>
+        <p className="pstatus" aria-live="polite">
+          {count} {count === 1 ? 'service' : 'services'}.{' '}
+          {audience === 'agent'
+            ? `Trade prices, ${discountPercent}% below the landlord price. Your rate is confirmed when your account is set up.`
+            : 'Landlord prices.'}{' '}
+          Prices include VAT where it applies.
+        </p>
+
+        {groups.map(({ c, list }) => (
+          <div key={c.id} id={c.id} className="pgroup">
+            <h2>
+              <Link href={`/services/${c.id}`}>{c.title}</Link>
+            </h2>
+            <ul className="plist">
+              {list.map((s) => (
+                <ServiceRow key={s.id} service={s} />
+              ))}
+            </ul>
+          </div>
+        ))}
+
+        {count === 0 && (
+          <div className="pempty">
+            <h2>No service matches that search</h2>
+            <p>Try a shorter word, or tell us what you need and we will say whether we can help.</p>
+            <div className="btn-row">
+              <button type="button" className="btn" onClick={clear}>
+                Show all services
+              </button>
+              <Link href="/contact" className="btn btn--outline">
+                Ask us
+              </Link>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
   )
 }

@@ -18,17 +18,17 @@ Copy `.env.example` to `.env.local`.
 
 | Variable | Purpose |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Canonical URLs, sitemap, JSON-LD. Defaults to `https://landlordhelp.co.uk` (placeholder). |
+| `NEXT_PUBLIC_SITE_URL` | Canonical URLs, sitemap, JSON-LD. If unset, uses the Vercel production domain, then `landlord-help-theta.vercel.app`. |
 | `RESEND_API_KEY` | Resend API key for form emails. |
 | `LEADS_TO_EMAIL` | Where leads are sent (comma separated for several). |
 | `RESEND_FROM_EMAIL` | Optional sender on a Resend-verified domain. Defaults to Resend's test sender. |
 
-The three forms (`/quote`, `/trade-account`, `/contact`) POST to `app/api/*`. They validate on the server (UK postcode, phone 10 to 15 digits, email). If `RESEND_API_KEY` or `LEADS_TO_EMAIL` is missing the API returns **503** and the page shows "We could not send this right now, please email or call us." There is no fake success, and no payment: a booking is a request that the team confirms.
+The three forms (`/quote`, `/trade-account`, `/contact`) POST to `app/api/*`. They validate on the server (UK postcode, phone 10 to 15 digits, email). If `RESEND_API_KEY` or `LEADS_TO_EMAIL` is missing the API returns **503** and the page shows `SEND_FAILED_MESSAGE` from `lib/config.ts` There is no fake success, and no payment: a booking is a request that the team confirms.
 
 ## Where things live
 
 - `lib/services.ts`: the 19 services in 6 categories (copy, pricing lines, FAQs). Adapted from the House of Lettings catalogue (`lib/additionalServices.ts`, `lib/serviceCart.ts`) with the current live office prices.
-- `lib/config.ts`: `TRADE_DISCOUNT` (placeholder, 10%), `CONTACT_PHONE` (empty = phone UI hidden), site name/URL.
+- `lib/config.ts`: `TRADE_DISCOUNT` (placeholder, 10%), `CONTACT_PHONE` and `CONTACT_EMAIL` (empty = hidden), site name/URL.
 - `lib/guides.ts`: the three guides.
 - `lib/validation.ts`: validation shared by browser and server.
 - `app/`: routes. `components/`: UI.
@@ -38,7 +38,7 @@ The three forms (`/quote`, `/trade-account`, `/contact`) POST to `app/api/*`. Th
 
 - Confirm the trade discount (`TRADE_DISCOUNT`) and the "branded reports" and monthly invoicing promises.
 - Confirm whether prices are VAT inclusive; pages say "include VAT where it applies".
-- Legal review: all legal wording (Renters' Rights Act checklist, eviction notice, EICR/gas/EPC statements, privacy, terms). Placeholders are marked "Owner: review".
+- Legal review: all legal wording (Renters' Rights Act checklist, eviction notice, EICR/gas/EPC statements, privacy, terms). Nothing on the pages marks them as unreviewed. Privacy and terms still need: legal entity name, address and company number, data retention periods, payment and cancellation terms, notice periods and missed visit charges, liability review.
 - Confirm insurance and legal services wording (regulatory status of whoever arranges the products).
 - Set `CONTACT_PHONE`, a real domain, and a Resend verified sender.
-- Add a contact route (the fallback error mentions email or call, but no email or phone is published yet).
+- Add a contact route (no email or phone is published yet; set `CONTACT_EMAIL` or `CONTACT_PHONE`).

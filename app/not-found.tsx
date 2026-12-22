@@ -9,10 +9,10 @@ export default function NotFound() {
       <div className="wrap">
         <p className="num" aria-hidden="true">404</p>
         <h1>That page is not here.</h1>
-        <p className="lead" style={{ marginTop: 14 }}>It may have moved. Try the services list or the price table.</p>
+        <p className="lead" style={{ marginTop: 14 }}>It may have moved. Try the services and prices list, or go back to the home page.</p>
         <div className="btn-row" style={{ marginTop: 28 }}>
-          <Link href="/services" className="btn">See services</Link>
-          <Link href="/pricing" className="btn btn--ghost">See prices</Link>
+          <Link href="/services" className="btn">See services and prices</Link>
+          <Link href="/" className="btn btn--outline">Home page</Link>
         </div>
       </div>
     </section>

@@ -1,14 +1,17 @@
 import type { Faq } from '@/lib/services'
 
-export function FaqList({ faqs, center = false }: { faqs: Faq[]; center?: boolean }) {
+/** Questions as native disclosure rows. The answers stay in the HTML when closed. */
+export function FaqList({ faqs }: { faqs: Faq[] }) {
   return (
-    <ul className={center ? 'faq faq--center' : 'faq'}>
-      {faqs.map((f, i) => (
-        <li key={f.q} data-reveal="" style={{ '--d': Math.min(i, 3) } as React.CSSProperties}>
-          <h3>{f.q}</h3>
+    <div className="faq">
+      {faqs.map((f) => (
+        <details key={f.q}>
+          <summary>
+            <h3>{f.q}</h3>
+          </summary>
           <p>{f.a}</p>
-        </li>
+        </details>
       ))}
-    </ul>
+    </div>
   )
 }

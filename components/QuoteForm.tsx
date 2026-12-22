@@ -1,8 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Field, FormStatus, ServiceChips, describedBy } from './formParts'
+import { QuoteSummary } from './QuoteSummary'
+import { SEND_FAILED_MESSAGE } from '@/lib/config'
 import { SERVICES } from '@/lib/services'
 import { MAX_PROPERTIES, parseQuote, type FieldErrors } from '@/lib/validation'
 import { setAudience, useAudience } from '@/lib/audience'
@@ -12,6 +15,14 @@ const IDS = SERVICES.map((s) => s.id)
 function initialServices(sp: URLSearchParams): string[] {
   const raw = sp.getAll('services').flatMap((v) => v.split(','))
   return Array.from(new Set(raw.filter((id) => IDS.includes(id))))
+}
+
+const STEPS = ['Services', 'Property', 'Your details'] as const
+
+/** Which step shows a given validation error. */
+function stepOf(key: string): number {
+  if (key === 'services') return 0
+  return key.startsWith('properties') ? 1 : 2
 }
 
 type PropRow = { key: number; postcode: string; address: string; bedrooms: string }
@@ -25,6 +36,24 @@ export function QuoteForm() {
   useEffect(() => {
     if (queryAudience === 'agent' || queryAudience === 'landlord') setAudience(queryAudience)
   }, [queryAudience])
+  // Someone who arrives having picked a service goes straight to the property step.
+  const [step, setStep] = useState(() => (initialServices(sp).length > 0 ? 1 : 0))
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const doneRef = useRef<HTMLDivElement>(null)
+  const moved = useRef(false)
+  const goTo = (n: number) => {
+    moved.current = true
+    setStep(n)
+  }
+  const goBack = (n: number) => {
+    setStatus('idle')
+    setMessage('')
+    goTo(n)
+  }
+  // Move focus (and the view) to the new step, but never on first load.
+  useEffect(() => {
+    if (moved.current) headingRef.current?.focus()
+  }, [step])
   const [nextKey, setNextKey] = useState(1)
   const [props, setProps] = useState<PropRow[]>([
     { key: 0, postcode: (sp.get('postcode') || '').slice(0, 9), address: '', bedrooms: '' },
@@ -45,16 +74,35 @@ export function QuoteForm() {
   const [status, setStatus] = useState<'idle' | 'sending' | 'ok' | 'error'>('idle')
   const [message, setMessage] = useState('')
 
-  const set = (k: keyof typeof values) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+  // A message disappears as soon as its field is edited; it is checked again on the next submit.
+  const clearError = (key: string) =>
+    setErrors((errs) => Object.fromEntries(Object.entries(errs).filter(([k]) => k !== key)))
+  const set = (k: keyof typeof values) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setValues((v) => ({ ...v, [k]: e.target.value }))
+    clearError(k)
+  }
 
-  const setProp = (key: number, k: 'postcode' | 'address' | 'bedrooms') => (e: React.ChangeEvent<HTMLInputElement>) =>
+  const setProp = (key: number, k: 'postcode' | 'address' | 'bedrooms') => (e: React.ChangeEvent<HTMLInputElement>) => {
     setProps((rows) => rows.map((r) => (r.key === key ? { ...r, [k]: e.target.value } : r)))
+    clearError(`properties.${props.findIndex((r) => r.key === key)}.${k}`)
+  }
   const addProperty = () => {
-    setProps((rows) => (rows.length >= MAX_PROPERTIES ? rows : [...rows, { key: nextKey, postcode: '', address: '', bedrooms: '' }]))
+    setProps((rows) =>
+      rows.length >= MAX_PROPERTIES ? rows : [...rows, { key: nextKey, postcode: '', address: '', bedrooms: '' }],
+    )
     setNextKey((n) => n + 1)
   }
-  const removeProperty = (key: number) => setProps((rows) => (rows.length > 1 ? rows.filter((r) => r.key !== key) : rows))
+  const removeProperty = (key: number) => {
+    setProps((rows) => (rows.length > 1 ? rows.filter((r) => r.key !== key) : rows))
+    // Messages are numbered by position, so they no longer line up once a property goes.
+    setErrors({})
+  }
+
+  function showErrors(errs: FieldErrors) {
+    setStatus('error')
+    const first = Math.min(...Object.keys(errs).map(stepOf))
+    if (first !== step) goTo(first)
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -67,9 +115,17 @@ export function QuoteForm() {
       consent,
     }
     const { errors: clientErrors } = parseQuote(payload, IDS)
+    const last = STEPS.length - 1
+    if (step < last) {
+      const here = Object.fromEntries(Object.entries(clientErrors).filter(([k]) => stepOf(k) === step))
+      setErrors(here)
+      setStatus('idle')
+      if (Object.keys(here).length === 0) goTo(step + 1)
+      return
+    }
     setErrors(clientErrors)
     if (Object.keys(clientErrors).length > 0) {
-      setStatus('error')
+      showErrors(clientErrors)
       setMessage('Some details need another look.')
       return
     }
@@ -84,172 +140,369 @@ export function QuoteForm() {
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; errors?: FieldErrors }
       if (res.ok && json.ok) {
         setStatus('ok')
-        setMessage('Thank you. Your request has been sent. We will reply to confirm the price and a date.')
         return
       }
-      setStatus('error')
       setErrors(json.errors ?? {})
-      setMessage(
-        json.message ||
-          'We could not send this right now, please email or call us.',
-      )
+      if (json.errors && Object.keys(json.errors).length > 0) showErrors(json.errors)
+      else setStatus('error')
+      setMessage(json.message || SEND_FAILED_MESSAGE)
     } catch {
       setStatus('error')
-      setMessage('We could not send this right now, please email or call us.')
+      setMessage(SEND_FAILED_MESSAGE)
     }
   }
 
+  useEffect(() => {
+    if (status === 'ok') doneRef.current?.focus()
+  }, [status])
+
+  const today = new Date().toLocaleDateString('en-CA')
+
   if (status === 'ok') {
-    return <FormStatus status={status} message={message} errors={{}} />
+    return (
+      <div className="quote-done" role="status" tabIndex={-1} ref={doneRef}>
+        <h2>Your request has been sent</h2>
+        <p>
+          We will reply to {values.email} to confirm the exact price and a date. Nothing is booked or charged until you
+          agree.
+        </p>
+        <div className="btn-row">
+          <Link href="/services" className="btn">
+            Back to services
+          </Link>
+          <Link href="/guides" className="btn btn--outline">
+            Read the guides
+          </Link>
+        </div>
+      </div>
+    )
   }
 
   return (
-    <form className="form" onSubmit={onSubmit} noValidate>
-      <ServiceChips
-        audience={audience}
-        selected={services}
-        error={errors.services}
-        onToggle={(id) => setServices((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))}
-      />
+    <div className="quote">
+      <form className="form" onSubmit={onSubmit} noValidate>
+        <ol className="steps">
+          {STEPS.map((name, i) => (
+            <li key={name} aria-current={i === step ? 'step' : undefined} className={i < step ? 'is-done' : undefined}>
+              {i < step ? (
+                <button type="button" onClick={() => goBack(i)} disabled={status === 'sending'}>
+                  {name}
+                </button>
+              ) : (
+                <span>{name}</span>
+              )}
+            </li>
+          ))}
+        </ol>
+        <h2 className="form__title" tabIndex={-1} ref={headingRef}>
+          {
+            [
+              'What do you need?',
+              audience === 'agent' ? 'Which properties?' : 'Which property?',
+              'Where do we send the price?',
+            ][step]
+          }
+        </h2>
 
-      <fieldset className="field">
-        <legend>I am a</legend>
-        <span className="hint">{audience === 'agent' ? 'Trade quote: add your agency details and up to 10 properties.' : 'One property per request, with the landlord price.'}</span>
-        <div className="radios">
-          <label className="chip">
-            <input type="radio" name="audience" checked={audience === 'landlord'} onChange={() => setAudience('landlord')} />
-            <span>Private landlord</span>
-          </label>
-          <label className="chip">
-            <input type="radio" name="audience" checked={audience === 'agent'} onChange={() => setAudience('agent')} />
-            <span>Letting or estate agent</span>
-          </label>
-        </div>
-      </fieldset>
+        {step === 0 && (
+          <>
+            <fieldset className="field">
+              <legend>I am a</legend>
+              <div className="radios">
+                <label className="chip">
+                  <input
+                    type="radio"
+                    name="audience"
+                    checked={audience === 'landlord'}
+                    onChange={() => setAudience('landlord')}
+                  />
+                  <span>Private landlord</span>
+                </label>
+                <label className="chip">
+                  <input
+                    type="radio"
+                    name="audience"
+                    checked={audience === 'agent'}
+                    onChange={() => setAudience('agent')}
+                  />
+                  <span>Letting or estate agent</span>
+                </label>
+              </div>
+            </fieldset>
+            <ServiceChips
+              audience={audience}
+              selected={services}
+              error={errors.services}
+              onToggle={(id) => {
+                setServices((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]))
+                clearError('services')
+              }}
+            />
+          </>
+        )}
 
-      <div className="form-grid form-grid--2">
-        <Field id="q-name" label="Your name" error={errors.name}>
-          <input id="q-name" className="input" value={values.name} onChange={set('name')} autoComplete="name"
-            aria-invalid={Boolean(errors.name)} aria-describedby={describedBy('q-name', errors.name)} />
-        </Field>
-        <Field id="q-email" label="Email" error={errors.email}>
-          <input id="q-email" type="email" className="input" value={values.email} onChange={set('email')} autoComplete="email"
-            aria-invalid={Boolean(errors.email)} aria-describedby={describedBy('q-email', errors.email)} />
-        </Field>
-        <Field id="q-phone" label="Phone" error={errors.phone}>
-          <input id="q-phone" type="tel" className="input" value={values.phone} onChange={set('phone')} autoComplete="tel"
-            aria-invalid={Boolean(errors.phone)} aria-describedby={describedBy('q-phone', errors.phone)} />
-        </Field>
-      </div>
-
-      {audience === 'agent' && (
-        <div className="form-grid form-grid--2">
-          <Field id="q-company" label="Company name" error={errors.company}>
-            <input id="q-company" className="input" value={values.company} onChange={set('company')} autoComplete="organization"
-              aria-invalid={Boolean(errors.company)} aria-describedby={describedBy('q-company', errors.company)} />
-          </Field>
-          <Field id="q-branch" label="Branch (optional)">
-            <input id="q-branch" className="input" value={values.branch} onChange={set('branch')} maxLength={120} />
-          </Field>
-          <Field id="q-reference" label="Your reference (optional)" hint="Your landlord or client reference.">
-            <input id="q-reference" className="input" value={values.reference} onChange={set('reference')} maxLength={120}
-              aria-describedby="q-reference-hint" />
-          </Field>
-        </div>
-      )}
-
-      {(audience === 'agent' ? props : props.slice(0, 1)).map((p, i) => {
-        const ek = (f: string) => errors[`properties.${i}.${f}`]
-        const pid = `q-p${p.key}`
-        return (
-          <div key={p.key} className={audience === 'agent' ? 'prop-block' : undefined} role={audience === 'agent' ? 'group' : undefined}
-            aria-label={audience === 'agent' ? `Property ${i + 1}` : undefined}>
+        {step === 1 && (
+          <>
+            {(audience === 'agent' ? props : props.slice(0, 1)).map((p, i) => {
+              const ek = (f: string) => errors[`properties.${i}.${f}`]
+              const pid = `q-p${p.key}`
+              return (
+                <div
+                  key={p.key}
+                  className={audience === 'agent' ? 'prop-block' : 'form-grid'}
+                  role={audience === 'agent' ? 'group' : undefined}
+                  aria-label={audience === 'agent' ? `Property ${i + 1}` : undefined}
+                >
+                  {audience === 'agent' && (
+                    <div className="prop-block__head">
+                      <h3>Property {i + 1}</h3>
+                      {props.length > 1 && (
+                        <button
+                          type="button"
+                          className="linkbtn"
+                          onClick={() => removeProperty(p.key)}
+                          aria-label={`Remove property ${i + 1}`}
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  <div className="form-grid form-grid--2">
+                    <Field id={`${pid}-postcode`} label="Property postcode" error={ek('postcode')}>
+                      <input
+                        id={`${pid}-postcode`}
+                        className="input"
+                        value={p.postcode}
+                        onChange={setProp(p.key, 'postcode')}
+                        autoComplete={i === 0 ? 'postal-code' : 'off'}
+                        placeholder="SW1A 1AA"
+                        maxLength={9}
+                        aria-invalid={Boolean(ek('postcode'))}
+                        aria-describedby={describedBy(`${pid}-postcode`, ek('postcode'))}
+                      />
+                    </Field>
+                    <Field id={`${pid}-bedrooms`} label="Bedrooms (optional)" error={ek('bedrooms')}>
+                      <input
+                        id={`${pid}-bedrooms`}
+                        inputMode="numeric"
+                        className="input"
+                        value={p.bedrooms}
+                        onChange={setProp(p.key, 'bedrooms')}
+                        maxLength={2}
+                        aria-invalid={Boolean(ek('bedrooms'))}
+                        aria-describedby={describedBy(`${pid}-bedrooms`, ek('bedrooms'))}
+                      />
+                    </Field>
+                  </div>
+                  <Field
+                    id={`${pid}-address`}
+                    label="Property address"
+                    error={ek('address')}
+                    hint="House number or name, street and town."
+                  >
+                    <input
+                      id={`${pid}-address`}
+                      className="input"
+                      value={p.address}
+                      onChange={setProp(p.key, 'address')}
+                      autoComplete={i === 0 ? 'street-address' : 'off'}
+                      aria-invalid={Boolean(ek('address'))}
+                      aria-describedby={describedBy(`${pid}-address`, ek('address'), 'x')}
+                    />
+                  </Field>
+                </div>
+              )
+            })}
+            {errors.properties && (
+              <p className="err" role="alert">
+                {errors.properties}
+              </p>
+            )}
             {audience === 'agent' && (
-              <div className="prop-block__head">
-                <h3>Property {i + 1}</h3>
-                {props.length > 1 && (
-                  <button type="button" className="linkbtn" onClick={() => removeProperty(p.key)} aria-label={`Remove property ${i + 1}`}>
-                    Remove
-                  </button>
-                )}
+              <div>
+                <button
+                  type="button"
+                  className="btn btn--outline"
+                  onClick={addProperty}
+                  disabled={props.length >= MAX_PROPERTIES}
+                >
+                  Add another property
+                </button>
+                <p className="hint-line">
+                  {props.length} of {MAX_PROPERTIES} properties.
+                </p>
               </div>
             )}
+          </>
+        )}
+
+        {step === 2 && (
+          <>
             <div className="form-grid form-grid--2">
-              <Field id={`${pid}-postcode`} label="Property postcode" error={ek('postcode')}>
-                <input id={`${pid}-postcode`} className="input" value={p.postcode} onChange={setProp(p.key, 'postcode')} autoComplete={i === 0 ? 'postal-code' : 'off'}
-                  placeholder="SW1A 1AA" maxLength={9}
-                  aria-invalid={Boolean(ek('postcode'))} aria-describedby={describedBy(`${pid}-postcode`, ek('postcode'))} />
+              <Field id="q-name" label="Your name" error={errors.name}>
+                <input
+                  id="q-name"
+                  className="input"
+                  value={values.name}
+                  onChange={set('name')}
+                  autoComplete="name"
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby={describedBy('q-name', errors.name)}
+                />
               </Field>
-              <Field id={`${pid}-bedrooms`} label="Bedrooms (optional)" error={ek('bedrooms')}>
-                <input id={`${pid}-bedrooms`} inputMode="numeric" className="input" value={p.bedrooms} onChange={setProp(p.key, 'bedrooms')} maxLength={2}
-                  aria-invalid={Boolean(ek('bedrooms'))} aria-describedby={describedBy(`${pid}-bedrooms`, ek('bedrooms'))} />
+              <Field id="q-email" label="Email" error={errors.email}>
+                <input
+                  id="q-email"
+                  type="email"
+                  className="input"
+                  value={values.email}
+                  onChange={set('email')}
+                  autoComplete="email"
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={describedBy('q-email', errors.email)}
+                />
+              </Field>
+              <Field id="q-phone" label="Phone" error={errors.phone}>
+                <input
+                  id="q-phone"
+                  type="tel"
+                  className="input"
+                  value={values.phone}
+                  onChange={set('phone')}
+                  autoComplete="tel"
+                  aria-invalid={Boolean(errors.phone)}
+                  aria-describedby={describedBy('q-phone', errors.phone)}
+                />
               </Field>
             </div>
-            <Field id={`${pid}-address`} label="Property address" error={ek('address')} hint="House number or name, street and town.">
-              <input id={`${pid}-address`} className="input" value={p.address} onChange={setProp(p.key, 'address')} autoComplete={i === 0 ? 'street-address' : 'off'}
-                aria-invalid={Boolean(ek('address'))} aria-describedby={describedBy(`${pid}-address`, ek('address'), 'x')} />
+
+            {audience === 'agent' && (
+              <div className="form-grid form-grid--2">
+                <Field id="q-company" label="Company name" error={errors.company}>
+                  <input
+                    id="q-company"
+                    className="input"
+                    value={values.company}
+                    onChange={set('company')}
+                    autoComplete="organization"
+                    aria-invalid={Boolean(errors.company)}
+                    aria-describedby={describedBy('q-company', errors.company)}
+                  />
+                </Field>
+                <Field id="q-branch" label="Branch (optional)">
+                  <input
+                    id="q-branch"
+                    className="input"
+                    value={values.branch}
+                    onChange={set('branch')}
+                    maxLength={120}
+                  />
+                </Field>
+                <Field id="q-reference" label="Your reference (optional)" hint="Your landlord or client reference.">
+                  <input
+                    id="q-reference"
+                    className="input"
+                    value={values.reference}
+                    onChange={set('reference')}
+                    maxLength={120}
+                    aria-describedby="q-reference-hint"
+                  />
+                </Field>
+              </div>
+            )}
+
+            <Field id="q-date" label="Preferred date (optional)" error={errors.date}>
+              <input
+                id="q-date"
+                type="date"
+                min={today}
+                className="input"
+                value={values.date}
+                onChange={set('date')}
+                aria-invalid={Boolean(errors.date)}
+                aria-describedby={describedBy('q-date', errors.date)}
+              />
             </Field>
-          </div>
-        )
-      })}
-      {errors.properties && (
-        <p className="err" role="alert">
-          {errors.properties}
-        </p>
-      )}
-      {audience === 'agent' && (
-        <div>
-          <button type="button" className="btn btn--outline" onClick={addProperty} disabled={props.length >= MAX_PROPERTIES}>
-            Add another property
+
+            <Field
+              id="q-notes"
+              label="Notes (optional)"
+              hint={
+                audience === 'agent'
+                  ? 'Anything we should know, such as access, tenants in situ or keys held at your branch.'
+                  : 'Anything we should know, such as access or tenants in situ.'
+              }
+            >
+              <textarea
+                id="q-notes"
+                className="input"
+                value={values.notes}
+                onChange={set('notes')}
+                maxLength={2000}
+                aria-describedby="q-notes-hint"
+              />
+            </Field>
+
+            {/* Honeypot: hidden from people, filled by bots. */}
+            <div className="hp" aria-hidden="true">
+              <label htmlFor="q-website">Leave this field empty</label>
+              <input id="q-website" tabIndex={-1} autoComplete="off" value={values.website} onChange={set('website')} />
+            </div>
+
+            <div className="field">
+              <label className="consent">
+                <input
+                  type="checkbox"
+                  checked={consent}
+                  onChange={(e) => {
+                    setConsent(e.target.checked)
+                    clearError('consent')
+                  }}
+                  aria-invalid={Boolean(errors.consent)}
+                  aria-describedby={errors.consent ? 'consent-err' : undefined}
+                />
+                <span>
+                  I agree to Landlord Help contacting me about this request, as described in the{' '}
+                  <Link href="/privacy" target="_blank">
+                    privacy policy
+                  </Link>
+                  .
+                </span>
+              </label>
+              {errors.consent && (
+                <p className="err" id="consent-err" role="alert">
+                  {errors.consent}
+                </p>
+              )}
+            </div>
+          </>
+        )}
+
+        <FormStatus status={status} message={message} errors={errors} />
+
+        <div className="form__nav">
+          {step > 0 && (
+            <button
+              type="button"
+              className="btn btn--outline"
+              onClick={() => goBack(step - 1)}
+              disabled={status === 'sending'}
+            >
+              Back
+            </button>
+          )}
+          <button type="submit" className="btn" disabled={status === 'sending'}>
+            {step < STEPS.length - 1 ? 'Continue' : status === 'sending' ? 'Sending...' : 'Send request'}
           </button>
-          <p className="small soft" style={{ marginTop: 8 }}>
-            {props.length} of {MAX_PROPERTIES} properties.
-          </p>
         </div>
-      )}
-
-      <Field id="q-date" label="Preferred date (optional)" error={errors.date}>
-        <input id="q-date" type="date" className="input" value={values.date} onChange={set('date')}
-          aria-invalid={Boolean(errors.date)} aria-describedby={describedBy('q-date', errors.date)} />
-      </Field>
-
-      <Field id="q-notes" label="Notes (optional)" hint={audience === 'agent' ? 'Anything we should know, such as access, tenants in situ or keys held at your branch.' : 'Anything we should know, such as access or tenants in situ.'}>
-        <textarea id="q-notes" className="input" value={values.notes} onChange={set('notes')} maxLength={2000}
-          aria-describedby="q-notes-hint" />
-      </Field>
-
-      {/* Honeypot: hidden from people, filled by bots. */}
-      <div className="hp" aria-hidden="true">
-        <label htmlFor="q-website">Leave this field empty</label>
-        <input id="q-website" tabIndex={-1} autoComplete="off" value={values.website} onChange={set('website')} />
-      </div>
-
-      <div className="field">
-        <label className="consent">
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)}
-            aria-invalid={Boolean(errors.consent)} aria-describedby={errors.consent ? 'consent-err' : undefined} />
-          <span>
-            I agree to Landlord Help contacting me about this request, as described in the{' '}
-            <a href="/privacy">privacy policy</a>.
-          </span>
-        </label>
-        {errors.consent && (
-          <p className="err" id="consent-err" role="alert">
-            {errors.consent}
+        {step === STEPS.length - 1 && (
+          <p className="hint-line">
+            This is a request, not a payment. We confirm the price and date with you before anything is booked.
           </p>
         )}
-      </div>
-
-      <FormStatus status={status} message={message} errors={errors} />
-
-      <div>
-        <button type="submit" className="btn" disabled={status === 'sending'}>
-          {status === 'sending' ? 'Sending...' : audience === 'agent' ? 'Send trade quote request' : 'Send quote request'}
-        </button>
-        <p className="small soft" style={{ marginTop: 12 }}>
-          This is a request, not a payment. We confirm the price and date with you before anything is booked.
-        </p>
-      </div>
-    </form>
+      </form>
+      <QuoteSummary services={services} audience={audience} properties={audience === 'agent' ? props.length : 1} />
+    </div>
   )
 }

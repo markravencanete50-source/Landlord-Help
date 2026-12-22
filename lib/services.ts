@@ -898,17 +898,23 @@ export function servicePath(service: Service): string {
 
 export const POPULAR_SERVICES = SERVICES.filter((s) => s.popular)
 
+/** True when the headline price is only a starting point: a "from" price, or one with extras added on top. */
+export function startsAt(service: Service): boolean {
+  return Boolean(service.from) || service.pricing.some((l) => l.mode === 'add')
+}
+
 /** Headline price text for a service, for example "from £58.50" or "Quote on request". */
 export function headlinePrice(service: Service, audience: 'landlord' | 'agent' = 'landlord'): string {
   if (service.price === null) return service.priceText ?? 'Quote on request'
   const v = formatGBP(audience === 'agent' ? tradePrice(service.price) : service.price)
-  return `${service.from ? 'from ' : ''}${v}${service.unit ? ` ${service.unit}` : ''}`
+  // Non-breaking space, so "from" never sits on a different line to the figure.
+  return `${startsAt(service) ? 'from\u00a0' : ''}${v}${service.unit ? ` ${service.unit}` : ''}`
 }
 
 export function serviceTitle(service: Service): string {
   const price =
     service.price === null
       ? service.priceText ?? 'Quote on request'
-      : `${service.from ? 'From ' : ''}${formatGBP(service.price)}${service.unit ? ` ${service.unit}` : ''}`
+      : `${startsAt(service) ? 'From ' : ''}${formatGBP(service.price)}${service.unit ? ` ${service.unit}` : ''}`
   return `${service.titleName} | ${price} | Landlord Help`
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { SEND_FAILED_MESSAGE } from '@/lib/config'
 import { Field, FormStatus, ServiceChips, describedBy } from './formParts'
 import { SERVICES } from '@/lib/services'
 import { parseTrade, type FieldErrors } from '@/lib/validation'
@@ -48,11 +49,11 @@ export function TradeForm() {
       setErrors(json.errors ?? {})
       setMessage(
         json.message ||
-          'We could not send this right now, please email or call us.',
+          SEND_FAILED_MESSAGE,
       )
     } catch {
       setStatus('error')
-      setMessage('We could not send this right now, please email or call us.')
+      setMessage(SEND_FAILED_MESSAGE)
     }
   }
 

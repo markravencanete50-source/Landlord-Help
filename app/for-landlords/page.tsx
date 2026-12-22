@@ -43,7 +43,7 @@ export default function ForLandlordsPage() {
               <span className="lbl">Management fee</span>
               <span className="big">None</span>
             </div>
-            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.7, color: 'rgba(255,255,255,0.75)' }}>
+            <p className="pricebox__note">
               You pay only for the services you book. Nothing is taken from your rent, and there is no management agreement.
             </p>
             <div className="btn-row">
@@ -56,14 +56,13 @@ export default function ForLandlordsPage() {
       <section className="sec sec--light" aria-labelledby="check-title">
         <div className="wrap">
           <div className="sec-head" data-reveal="">
-            <span className="kicker">Checklist</span>
             <h2 id="check-title" className="sec-title">
               The legal checklist
             </h2>
           </div>
           <p className="review-note">
             General information for England, not legal advice. Rules differ in Wales, Scotland and Northern Ireland and
-            can change, so check GOV.UK. (Owner: review before launch.)
+            can change, so check GOV.UK.
           </p>
           <ul className="check-list">
             {CHECKLIST.map((c, i) => {

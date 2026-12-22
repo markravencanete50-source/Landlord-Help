@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { PageHero } from '@/components/PageHero'
+import { AudienceLink } from '@/components/AudienceLink'
 import { JsonLd } from '@/components/JsonLd'
 import { CtaBand } from '@/components/ServiceCta'
-import { CATEGORIES, headlinePrice, servicePath, servicesIn } from '@/lib/services'
+import { getService, headlinePrice, servicePath } from '@/lib/services'
 import { breadcrumbLd, pageMeta } from '@/lib/seo'
 
 export const metadata = pageMeta({
@@ -17,7 +18,7 @@ export const metadata = pageMeta({
 const BENEFITS = [
   {
     t: 'Trade pricing on every service',
-    d: `A lower price than the landlord rate on every service we sell. The rate card below shows both side by side. Your trade rate is confirmed when your account is set up.`,
+    d: `A lower price than the landlord rate on every service we sell. Popular trade prices are listed below. Your trade rate is confirmed when your account is set up.`,
   },
   {
     t: 'One invoice a month',
@@ -36,6 +37,8 @@ const BENEFITS = [
     d: 'Typical lead times are targets, not guarantees: gas safety checks from 2 working days, PAT testing with 5 days notice, referencing initial report usually within 24 hours and the full report in around 3 working days.',
   },
 ]
+
+const RATES = ['inventory-handover', 'check-out', 'mid-tenancy-inspection', 'gas-safety', 'eicr', 'epc', 'referencing-service', 'photos-floorplans']
 
 const RRA = [
   {
@@ -81,7 +84,7 @@ export default function ForAgentsPage() {
         title="Outsource your lettings jobs"
         subtitle="Fixed prices, branded reports, one invoice. Send us the jobs your team does not have time for."
         image="/images/agents-office-desk.webp"
-        imageAlt="An adviser going through paperwork with two clients"
+        imageAlt="Two people working at desks in a letting office"
         ctas={[
           { label: 'Open a trade account', href: '/trade-account' },
           { label: 'Get a quote', href: '/quote?audience=agent', variant: 'ghost' },
@@ -92,7 +95,6 @@ export default function ForAgentsPage() {
       <section className="sec sec--navy on-dark" aria-labelledby="ben-title">
         <div className="wrap">
           <div className="sec-head" data-reveal="">
-            <span className="kicker">Trade account</span>
             <h2 id="ben-title" className="sec-title">
               What a trade account gives you
             </h2>
@@ -111,64 +113,63 @@ export default function ForAgentsPage() {
       <section className="sec sec--light" id="rate-card" aria-labelledby="rate-title" style={{ scrollMarginTop: 'var(--nav-h)' }}>
         <div className="wrap">
           <div className="sec-head" data-reveal="">
-            <span className="kicker">Prices</span>
             <h2 id="rate-title" className="sec-title">
-              Rate card
+              Trade prices
             </h2>
             <p className="sec-sub">
-              Landlord price against trade price. Prices marked &ldquo;from&rdquo; depend on the property.
+              The jobs agents send us most. Prices marked &ldquo;from&rdquo; depend on the property.
             </p>
           </div>
-          <div className="tablewrap" data-reveal="">
-            <table className="rates">
-              <caption className="sr-only">Landlord and trade prices</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Service</th>
-                  <th scope="col" className="num">Landlord price</th>
-                  <th scope="col" className="num">Trade price</th>
-                </tr>
-              </thead>
-              {CATEGORIES.map((c) => (
-                <tbody key={c.id}>
-                  <tr className="group">
-                    <th scope="colgroup" colSpan={3}>{c.title}</th>
-                  </tr>
-                  {servicesIn(c.id).map((s) => (
+          <table className="rates">
+            <caption className="sr-only">Trade and landlord prices for popular services</caption>
+            <thead>
+              <tr>
+                <th scope="col">Service</th>
+                <th scope="col">Trade</th>
+                <th scope="col">Landlord</th>
+              </tr>
+            </thead>
+            <tbody>
+              {RATES.map((id) => getService(id)).map(
+                (s) =>
+                  s && (
                     <tr key={s.id}>
-                      <td><Link href={servicePath(s)}>{s.name}</Link></td>
-                      <td className="num">{headlinePrice(s)}</td>
-                      <td className="num col-trade">{s.price === null ? 'Quote' : headlinePrice(s, 'agent')}</td>
+                      <th scope="row">
+                        <Link href={servicePath(s)}>{s.short}</Link>
+                      </th>
+                      <td>{headlinePrice(s, 'agent')}</td>
+                      <td>{headlinePrice(s)}</td>
                     </tr>
-                  ))}
-                </tbody>
-              ))}
-            </table>
-          </div>
+                  ),
+              )}
+            </tbody>
+          </table>
+          <AudienceLink to="agent" href="/services" className="btn btn--outline">
+            See every trade price
+          </AudienceLink>
         </div>
       </section>
 
       <section className="sec" aria-labelledby="rra-title">
         <div className="wrap">
           <div className="sec-head" data-reveal="">
-            <span className="kicker">Checklist</span>
             <h2 id="rra-title" className="sec-title">
               Renters&rsquo; Rights Act checklist for agents
             </h2>
           </div>
           <p className="review-note">
             A starting checklist, not legal advice. The Act is being brought in in stages, so check GOV.UK for the
-            current position. (Owner: review before launch.)
+            current position.
           </p>
-          <ul className="audience-cols" style={{ marginTop: 0 }}>
-            {RRA.map((r, i) => (
-              <li key={r.t} className="info-card" data-reveal="" style={{ '--d': i % 2 } as CSSProperties}>
+          <ul className="rra">
+            {RRA.map((r) => (
+              <li key={r.t} >
                 <h3>{r.t}</h3>
                 <p>{r.d}</p>
               </li>
             ))}
           </ul>
-          <p style={{ marginTop: 24, fontSize: 15 }}>
+          <p className="sec-sub">
             Inventories, inspections and check-out reports are the evidence these rules lean on.{' '}
             <Link href="/services/inventory" className="textlink">See inventory and inspection services</Link>.
           </p>

@@ -2,12 +2,12 @@ import { JsonLd } from '@/components/JsonLd'
 import { PageHero } from '@/components/PageHero'
 import { ServiceCatalogue } from '@/components/ServiceCatalogue'
 import { CtaBand } from '@/components/ServiceCta'
-import { CATEGORIES, SERVICES, servicePath } from '@/lib/services'
+import { SERVICES, servicePath } from '@/lib/services'
 import { absoluteUrl } from '@/lib/config'
 import { breadcrumbLd, pageMeta } from '@/lib/seo'
 
 export const metadata = pageMeta({
-  title: `All Landlord Services | ${SERVICES.length} Services at Fixed Prices | Landlord Help`,
+  title: `Landlord Services and Prices | ${SERVICES.length} Services | Landlord Help`,
   description:
     'Gas safety, EICR, EPC, inventories, referencing, marketing, legal and insurance. Every service priced individually, with trade pricing for letting agents.',
   path: '/services',
@@ -28,18 +28,9 @@ export default function ServicesPage() {
   return (
     <>
       <PageHero
-        crumbs={[{ name: 'Home', href: '/' }, { name: 'Services' }]}
-        eyebrow="Pay as you go"
-        title="Individual Landlord Services"
-        subtitle={`${SERVICES.length} services in ${CATEGORIES.length} groups. Book any of them on its own, at a fixed price, with no management fee. Prices include VAT where it applies.`}
-        note={'"From" prices are starting rates. The final cost depends on the size and location of the property.'}
-        image="/images/services-ladder-brick-house.webp"
-        imageAlt="An adviser going through paperwork with two clients"
-        ctas={[
-          { label: 'Get a quote', href: '/quote' },
-          { label: 'See all prices', href: '/pricing', variant: 'ghost' },
-        ]}
-        float={{ label: 'Every price', value: 'Up front', sub: 'Pay only for what you need' }}
+        crumbs={[{ name: 'Home', href: '/' }, { name: 'Services and prices' }]}
+        title="Services and prices"
+        subtitle={`${SERVICES.length} landlord services, each priced on its own. Prices marked “from” depend on the size and location of the property.`}
       />
       <ServiceCatalogue />
       <CtaBand

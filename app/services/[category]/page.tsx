@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { Aud } from '@/components/Aud'
+import { AudienceSwitch } from '@/components/AudienceSwitch'
+import { ServiceRow } from '@/components/ServiceRow'
 import { PageHero } from '@/components/PageHero'
 import { JsonLd } from '@/components/JsonLd'
 import { CtaBand } from '@/components/ServiceCta'
-import { CATEGORIES, getCategory, headlinePrice, servicePath, servicesIn } from '@/lib/services'
-import { formatGBP, tradePrice } from '@/lib/pricing'
+import { CATEGORIES, getCategory, servicesIn } from '@/lib/services'
+import { formatGBP } from '@/lib/pricing'
 import { breadcrumbLd, pageMeta } from '@/lib/seo'
 
 type Params = { category: string }
@@ -40,46 +42,20 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
     <>
       <PageHero
         crumbs={[{ name: 'Home', href: '/' }, { name: 'Services', href: '/services' }, { name: c.short }]}
-        eyebrow="Pay as you go"
         title={c.title}
         subtitle={c.blurb}
-        ctas={[
-          { label: 'Get a quote', href: `/quote` },
-          { label: 'See all prices', href: '/pricing', variant: 'ghost' },
-        ]}
       />
-      <section className="as-section" aria-label={`${c.title} services`}>
-        <div className="as-section-in">
-          <ul className="as-list">
+      <section className="sec sec--light sec--tight" aria-label={`${c.title} services`}>
+        <div className="wrap">
+          <div className="toggle-row">
+            <AudienceSwitch variant="light" />
+            <p className="pstatus">
+              <Aud landlord="Landlord prices." agent="Trade prices for letting agents." /> Prices include VAT where it applies.
+            </p>
+          </div>
+          <ul className="plist">
             {list.map((s) => (
-              <li key={s.id} className="as-card" data-reveal="">
-                <div className="as-card__head" style={{ cursor: 'default', flexWrap: 'wrap' }}>
-                  <div className="as-card__main">
-                    <h2 className="as-card__name">
-                      <Link href={servicePath(s)}>{s.name}</Link>
-                    </h2>
-                    <div className="as-card__tag">{s.tagline}</div>
-                  </div>
-                  <div className="as-card__price">
-                    <div className="as-card__fig">{headlinePrice(s)}</div>
-                    {s.price !== null && (
-                      <div className="as-card__unit">
-                        Trade price {s.from ? 'from ' : ''}
-                        {formatGBP(tradePrice(s.price))}
-                        {s.unit ? ` ${s.unit}` : ''}
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <div className="as-order" style={{ paddingTop: 0 }}>
-                  <Link href={servicePath(s)} className="btn btn--dark">
-                    See details
-                  </Link>
-                  <Link href={`/quote?services=${s.id}`} className="btn btn--outline">
-                    {s.price === null ? 'Get a quote' : 'Book'}
-                  </Link>
-                </div>
-              </li>
+              <ServiceRow key={s.id} service={s} level={2} />
             ))}
           </ul>
         </div>
@@ -88,7 +64,7 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
         title="Need more than one?"
         text="Select several services on one quote request, for one property or many."
         primary={{ href: '/quote', label: 'Get a quote' }}
-        secondary={{ href: '/pricing', label: 'See all prices' }}
+        secondary={{ href: '/services', label: 'See all services' }}
       />
       <JsonLd
         data={breadcrumbLd([

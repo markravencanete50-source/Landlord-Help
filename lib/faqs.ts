@@ -12,7 +12,7 @@ export const AGENT_FAQS: Faq[] = [
   },
   {
     q: 'What is the trade price, and how am I invoiced?',
-    a: `Trade prices are shown on the rate card at ${discountPercent}% below the landlord price on every service with a set price, and your trade rate is confirmed when your account is set up. Trade accounts get one invoice a month for the jobs done across your portfolio, instead of paying job by job. Nothing is charged online.`,
+    a: `Choose the letting agent view on the services and prices page to see trade prices, which are ${discountPercent}% below the landlord price on every service with a set price, and your trade rate is confirmed when your account is set up. Trade accounts get one invoice a month for the jobs done across your portfolio, instead of paying job by job. Nothing is charged online.`,
   },
   {
     q: 'Can I book many properties or jobs in one request?',

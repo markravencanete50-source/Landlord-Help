@@ -1,33 +1,24 @@
 import Link from 'next/link'
 import { CATEGORIES } from '@/lib/services'
-import { CONTACT_PHONE, DELIVERED_BY, SITE_NAME } from '@/lib/config'
+import { CONTACT_EMAIL, CONTACT_PHONE, DELIVERED_BY, SITE_NAME } from '@/lib/config'
 
 type FooterLink = { href: string; label: string }
 
-const AGENT_LINKS: FooterLink[] = [
-  { href: '/for-agents', label: 'Outsource to us' },
-  { href: '/trade-account', label: 'Open a trade account' },
-  { href: '/for-agents#rate-card', label: 'Trade rate card' },
-  { href: '/quote?audience=agent', label: 'Get a trade quote' },
-]
-
-const LANDLORD_LINKS: FooterLink[] = [
-  { href: '/for-landlords', label: 'Before you let' },
-  { href: '/pricing', label: 'Prices' },
+const HELP_LINKS: FooterLink[] = [
+  { href: '/for-landlords', label: 'Checklist before you let' },
   { href: '/guides', label: 'Landlord guides' },
-  { href: '/quote?audience=landlord', label: 'Get a quote' },
+  { href: '/for-agents', label: 'For letting agents' },
+  { href: '/trade-account', label: 'Open a trade account' },
 ]
 
 const COMPANY_LINKS: FooterLink[] = [
-  { href: '/', label: 'Home' },
-  { href: '/about', label: 'About Us' },
+  { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
-  { href: '/terms', label: 'Terms' },
-  { href: '/privacy', label: 'Privacy' },
+  { href: '/quote', label: 'Get a quote' },
 ]
 
 const SERVICE_LINKS: FooterLink[] = [
-  { href: '/services', label: 'All services' },
+  { href: '/services', label: 'All services and prices' },
   ...CATEGORIES.map((c) => ({ href: `/services/${c.id}`, label: c.short })),
 ]
 
@@ -64,20 +55,21 @@ export function Footer() {
             <img src="/logo_HOL_tight.png" alt="House of Lettings" width={46} height={46} />
             <span>{DELIVERED_BY}</span>
           </div>
+          {CONTACT_EMAIL && (
+            <p>
+              <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+            </p>
+          )}
           {CONTACT_PHONE && (
             <p>
               <a href={`tel:${CONTACT_PHONE.replace(/\s/g, '')}`}>{CONTACT_PHONE}</a>
             </p>
           )}
-          <Link href="/quote" className="lh-ft__updates">
-            Get a quote
-          </Link>
         </div>
 
         <nav className="lh-ft__cols" aria-label="Footer">
           <Column head="Services" links={SERVICE_LINKS} />
-          <Column head="For Agents" links={AGENT_LINKS} />
-          <Column head="For Landlords" links={LANDLORD_LINKS} />
+          <Column head="Landlords and agents" links={HELP_LINKS} />
           <Column head="Company" links={COMPANY_LINKS} />
         </nav>
       </div>

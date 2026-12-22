@@ -7,23 +7,18 @@
   color: #fff;
   font-family: 'Poppins', sans-serif;
   background: linear-gradient(160deg, #15294c 0%, #0c1a33 62%, #0f1f3d 100%);
-  padding: clamp(48px, 7vw, 84px) clamp(18px, 5%, 44px) clamp(56px, 8vw, 96px);
+  padding: clamp(36px, 5vw, 64px) var(--gutter) clamp(40px, 6vw, 72px);
 }
-.compact { padding-block: clamp(36px, 5vw, 60px) clamp(44px, 6vw, 72px); }
+.compact { padding-block: clamp(28px, 4vw, 44px) clamp(32px, 4.4vw, 52px); }
 .hero * { box-sizing: border-box; }
-.orb {
-  position: absolute; width: 340px; height: 340px; top: -120px; right: -90px;
-  border-radius: 50%; pointer-events: none; filter: blur(2px);
-  background: radial-gradient(circle, rgba(74, 144, 217, 0.32) 0%, transparent 70%);
-}
 .grid {
-  position: relative; z-index: 1; max-width: 1120px; margin: 0 auto;
+  position: relative; z-index: 1; max-width: var(--page); margin: 0 auto;
   display: grid; grid-template-columns: 1fr; gap: clamp(30px, 5vw, 56px); align-items: center;
 }
 .text { min-width: 0; }
 .eyebrow {
   display: inline-flex; align-items: center; gap: 9px;
-  font-size: 12px; font-weight: 700; letter-spacing: 0.14em;
+  font-size: 13px; font-weight: 700; letter-spacing: 0.14em;
   text-transform: uppercase; color: #a9c4ea; margin-bottom: 16px;
 }
 .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: #2563eb; }
@@ -33,10 +28,10 @@
 }
 .compact .title { font-size: clamp(30px, 4.4vw, 46px); }
 .sub {
-  font-size: clamp(15px, 2vw, 17px); color: rgba(255, 255, 255, 0.66); line-height: 1.7;
-  font-weight: 300; margin: 0 0 16px; max-width: 600px;
+  font-size: clamp(16px, 2vw, 18px); color: rgba(255, 255, 255, 0.84); line-height: 1.7;
+  margin: 0 0 16px; max-width: 600px;
 }
-.note { font-size: 13px; color: rgba(255, 255, 255, 0.5); line-height: 1.65; margin: 0 0 8px; max-width: 500px; }
+.note { font-size: 14px; color: rgba(255, 255, 255, 0.75); line-height: 1.65; margin: 0 0 8px; max-width: 500px; }
 .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
 .slot { margin-top: 18px; }
 
@@ -44,7 +39,7 @@
   display: inline-flex; align-items: center; justify-content: center; gap: 9px;
   box-sizing: border-box; min-height: 48px;
   padding: 14px 28px; border: 1.5px solid transparent; border-radius: 9px;
-  font-size: 13.5px; font-weight: 700; line-height: 1.2;
+  font-size: 14px; font-weight: 700; line-height: 1.2;
   letter-spacing: 0.02em; text-transform: uppercase; text-decoration: none;
   cursor: pointer; transition: all 0.18s ease;
 }
@@ -69,9 +64,9 @@
   border-radius: 14px; padding: 13px 18px;
   box-shadow: 0 18px 40px -18px rgba(4, 10, 26, 0.7);
 }
-.floatLabel { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7280; margin-bottom: 3px; }
+.floatLabel { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6b7280; margin-bottom: 3px; }
 .floatVal { font-size: 22px; font-weight: 800; line-height: 1; }
-.floatSub { display: block; font-size: 12px; font-weight: 600; color: var(--logo-blue); margin-top: 4px; }
+.floatSub { display: block; font-size: 13px; font-weight: 600; color: var(--logo-blue); margin-top: 4px; }
 
 @media (min-width: 940px) {
   .grid { grid-template-columns: 1.05fr 0.95fr; }

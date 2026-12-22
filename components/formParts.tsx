@@ -1,8 +1,10 @@
 'use client'
 
+import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { CATEGORIES, servicesIn } from '@/lib/services'
-import { headlinePrice } from '@/lib/services'
+import type { Audience } from '@/lib/pricing'
+import { CATEGORIES, SERVICES, headlinePrice, servicesIn } from '@/lib/services'
+import type { Service } from '@/lib/services'
 import type { FieldErrors } from '@/lib/validation'
 
 export function Field({
@@ -40,6 +42,17 @@ export function describedBy(id: string, error?: string, hint?: string) {
   return [hint ? `${id}-hint` : '', error ? `${id}-err` : ''].filter(Boolean).join(' ') || undefined
 }
 
+function Chip({ s, audience, checked, onToggle }: { s: Service; audience: Audience; checked: boolean; onToggle: (id: string) => void }) {
+  return (
+    <label className="chip">
+      <input type="checkbox" checked={checked} onChange={() => onToggle(s.id)} />
+      <span>{s.short}</span>
+      <span className="p">{headlinePrice(s, audience)}</span>
+    </label>
+  )
+}
+
+/** Service tick boxes. Starts with the popular services (plus anything already chosen) and expands to all of them. */
 export function ServiceChips({
   selected,
   onToggle,
@@ -51,28 +64,39 @@ export function ServiceChips({
   onToggle: (id: string) => void
   error?: string
   legend?: string
-  audience?: 'landlord' | 'agent'
+  audience?: Audience
 }) {
+  const [all, setAll] = useState(false)
+  // Fixed when the list first shows, so ticking a box never moves the others.
+  const [initial] = useState(selected)
+  const short = SERVICES.filter((s) => s.popular || initial.includes(s.id))
+  const hiddenChosen = all ? 0 : selected.filter((id) => !short.some((s) => s.id === id)).length
   return (
     <fieldset className="field" aria-describedby={error ? 'services-err' : undefined}>
       <legend>{legend}</legend>
       <span className="hint">Choose one or more.</span>
-      {CATEGORIES.map((c) => (
-        <div key={c.id} style={{ marginTop: 14 }}>
-          <p className="small soft" style={{ margin: 0, fontWeight: 600 }}>
-            {c.short}
-          </p>
-          <div className="chips">
-            {servicesIn(c.id).map((s) => (
-              <label key={s.id} className="chip">
-                <input type="checkbox" checked={selected.includes(s.id)} onChange={() => onToggle(s.id)} />
-                <span>{s.short}</span>
-                <span className="p">{headlinePrice(s, audience)}</span>
-              </label>
-            ))}
+      {all ? (
+        CATEGORIES.map((c) => (
+          <div key={c.id} className="chip-group">
+            <p>{c.short}</p>
+            <div className="chips">
+              {servicesIn(c.id).map((s) => (
+                <Chip key={s.id} s={s} audience={audience} checked={selected.includes(s.id)} onToggle={onToggle} />
+              ))}
+            </div>
           </div>
+        ))
+      ) : (
+        <div className="chips">
+          {short.map((s) => (
+            <Chip key={s.id} s={s} audience={audience} checked={selected.includes(s.id)} onToggle={onToggle} />
+          ))}
         </div>
-      ))}
+      )}
+      <button type="button" className="linkbtn" aria-expanded={all} onClick={() => setAll((v) => !v)}>
+        {all ? 'Show popular services only' : `Show all ${SERVICES.length} services`}
+        {hiddenChosen > 0 ? ` (${hiddenChosen} more chosen)` : ''}
+      </button>
       {error && (
         <p className="err" id="services-err" role="alert">
           {error}
@@ -102,7 +126,7 @@ export function FormStatus({
     return (
       <p className="alert alert--error" role="alert">
         {message}
-        {Object.keys(errors).length > 0 ? ' Fix the fields marked below and send again.' : ''}
+        {Object.keys(errors).length > 0 ? ' Fix the marked fields and send again.' : ''}
       </p>
     )
   }
