@@ -1,5 +1,6 @@
 import 'server-only'
 import { emailConfigured, sendLead } from '../email'
+import { absoluteUrl } from '../config'
 import { saveOrder } from './crm'
 import type { NewOrder } from './crm'
 import { dbConfigured } from './db'
@@ -10,16 +11,19 @@ import { dbConfigured } from './db'
  */
 export async function takeIn(order: NewOrder, mail: Parameters<typeof sendLead>[0]): Promise<{ ok: boolean; number: string }> {
   let number = ''
+  let rows = mail.rows
   if (dbConfigured()) {
     try {
-      number = (await saveOrder(order)).number
+      const saved = await saveOrder(order)
+      number = saved.number
+      rows = [['Order', number], ['Open it', absoluteUrl(`/admin/orders/${saved.id}`)], ...rows]
     } catch (e) {
       console.error('Saving a website request failed', e instanceof Error ? e.message : e)
     }
   }
   let sent = false
   if (emailConfigured()) {
-    sent = (await sendLead({ ...mail, subject: number ? `${number} ${mail.subject}`.slice(0, 200) : mail.subject })).ok
+    sent = (await sendLead({ ...mail, rows, subject: number ? `${number} ${mail.subject}`.slice(0, 200) : mail.subject })).ok
     if (!sent) console.error('Emailing a website request failed', number)
   }
   return { ok: Boolean(number) || sent, number }
