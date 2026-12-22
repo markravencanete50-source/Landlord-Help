@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!s || s.category !== category) return {}
   const priceSentence =
     s.price === null
-      ? 'Quote on request.'
+      ? 'Price on request.'
       : `${startsAt(s) ? 'From ' : ''}${formatGBP(s.price)}${s.unit ? ` ${s.unit}` : ''}.`
   return pageMeta({
     title: serviceTitle(s),
@@ -74,7 +74,7 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
   const d = depthFor(s.id)
   if (!d) notFound()
   const faqs = [...s.faqs, ...d.faqs]
-  const bookLabel = s.price === null ? 'Get a quote' : 'Book this service'
+  const bookLabel = s.price === null ? 'Request an estimate' : 'Book this service'
   const related = s.related.map((id) => getService(id)).filter((r): r is NonNullable<typeof r> => Boolean(r))
 
   const serviceLd: Record<string, unknown> = {
@@ -257,7 +257,7 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
           </strong>
         </p>
         <Link href={quoteHref} className="btn">
-          {s.price === null ? 'Get a quote' : 'Book'}
+          {s.price === null ? 'Request an estimate' : 'Book'}
         </Link>
       </div>
 

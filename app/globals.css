@@ -539,3 +539,31 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .pricebox--inline .lbl { display: none; }
 .pricebox--inline .pricebox__note { grid-column: 1 / -1; font-size: 16px; color: #fff; }
 @media (max-width: 600px) { .pricebox--inline { grid-template-columns: 1fr; } }
+
+/* ---------- register deadline picker ---------- */
+.region { background: var(--night); color: #fff; border-radius: 6px; padding: clamp(24px, 3vw, 40px); align-self: start; }
+.region label { display: block; font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+.region select { width: 100%; min-height: 52px; padding: 10px 14px; border: 0; border-radius: 6px; background: #fff; color: var(--ink); font-size: 17px; font-weight: 600; }
+.region p { color: #fff; margin: 24px 0; font-size: 17px; }
+.region p strong { display: block; font-family: var(--font-display); font-size: clamp(46px, 5vw, 74px); line-height: 1; color: var(--sun); margin: 4px 0 12px; }
+.region p span { display: block; font-size: 16px; line-height: 1.5; }
+.prose .region { margin: 0 0 32px; }
+.prose .region p { color: #fff; }
+
+/* ---------- services menu ---------- */
+@media (min-width: 1101px) {
+  .lh-nav__dd--wide { position: static; }
+  .mega { left: max(var(--gutter), calc((100vw - var(--page)) / 2)); right: max(var(--gutter), calc((100vw - var(--page)) / 2)); top: calc(100% - 8px); padding: 22px; background: #fff; border: 0; border-radius: 0 0 8px 8px; }
+  .lh-nav__dd:hover .mega, .lh-nav__dd:focus-within .mega { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 24px; }
+  .mega::before { top: -14px; height: 14px; }
+  .mega .lh-nav__dd-item { display: block; color: var(--ink); font-size: 15px; padding: 7px 10px; white-space: normal; }
+  .mega .lh-nav__dd-item:hover { background: #e6eeff; }
+  .mega .mega__group { font-family: var(--font-display); font-size: 21px; font-weight: 700; }
+  .mega__foot { grid-column: 1 / -1; display: flex; gap: 8px; }
+  .mega .mega__foot .lh-nav__dd-item { font-weight: 600; color: var(--blue-dark); text-decoration: underline; text-underline-offset: 4px; }
+}
+@media (max-width: 1100px) {
+  .mega__item { display: none; }
+  .mega__foot { display: grid; }
+  .lh-nav__links--open .mega .lh-nav__dd-item:not(.mega__item) { display: flex; align-items: center; min-height: 44px; padding: 8px 4px; }
+}

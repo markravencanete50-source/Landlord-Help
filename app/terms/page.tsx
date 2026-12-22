@@ -17,13 +17,13 @@ export default function TermsPage() {
         <div className="wrap prose">
           <h2>Requests and bookings</h2>
           <p>
-            Submitting a quote request or booking form is a request, not a contract. A booking is made when {SITE_NAME}{' '}
+            Submitting an estimate request or booking form is a request, not a contract. A booking is made when {SITE_NAME}{' '}
             confirms the service, the price and the date with you.
           </p>
           <h2>Prices</h2>
           <p>
             Prices shown on the website are guides. Prices marked &ldquo;from&rdquo; depend on the property, and some
-            services are quoted per case. The price we confirm with you is the price that applies.
+            services are priced per case. The price we confirm with you is the price that applies.
           </p>
           <h2>Payment</h2>
           <p>No payment is taken on this website. Payment terms are agreed when a booking is confirmed.</p>

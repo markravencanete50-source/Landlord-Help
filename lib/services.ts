@@ -21,7 +21,7 @@ export type Service = {
   /** Short name for lists and chips. */
   short: string
   tagline: string
-  /** Headline price in GBP. null = quote on request. */
+  /** Headline price in GBP. null = price on request. */
   price: number | null
   /** True when the headline price is a "from" price. */
   from?: boolean
@@ -407,7 +407,7 @@ export const SERVICES: Service[] = [
       },
       {
         q: 'Can I book it with photography?',
-        a: 'Yes. Select both services on the quote form and say in the notes that you would like them in one visit.',
+        a: 'Yes. Select both services on the estimate form and say in the notes that you would like them in one visit.',
       },
     ],
     related: ['photos-floorplans', 'portal-advertising'],
@@ -735,7 +735,7 @@ export const SERVICES: Service[] = [
     short: 'Eviction notice',
     tagline: 'Correct service of an eviction notice to end a tenancy.',
     price: null,
-    priceText: 'Quote on request',
+    priceText: 'Price on request',
     titleName: 'Eviction Notice Service',
     whatItIs:
       'A formal notice to end a tenancy, most commonly where the tenant has fallen into rent arrears or broken the terms. We help you serve the notice correctly so it stands up if the matter goes further. Notices have strict rules about form, content and timing, and mistakes can mean starting again.',
@@ -744,7 +744,7 @@ export const SERVICES: Service[] = [
     forLandlords:
       'A defective notice can cost months. Getting the notice right first time is the cheapest part of the process.',
     included: ['Help serving an eviction notice to end a tenancy (England)'],
-    pricing: [{ label: 'Serving the notice', text: 'Quote on request' }],
+    pricing: [{ label: 'Serving the notice', text: 'Price on request' }],
     goodToKnow: [
       'In England the Renters\' Rights Act has changed how possession works, including the end of Section 21 no-fault notices, so notices now rely on the grounds in Section 8.',
       'Any court action or legal representation is arranged through our legal services and charged separately.',
@@ -769,7 +769,7 @@ export const SERVICES: Service[] = [
     short: 'Legal services',
     tagline: 'Full legal support for evictions, arrears and disputes.',
     price: null,
-    priceText: 'Quote on request',
+    priceText: 'Price on request',
     titleName: 'Landlord Legal Services',
     whatItIs:
       'For more serious situations, such as evictions, rent arrears recovery or disputes, legal support is available through our legal partners. Pricing is quoted per case depending on what is involved, and you receive a clear quote before any work begins.',
@@ -846,7 +846,7 @@ export const SERVICES: Service[] = [
     short: 'Landlord insurance',
     tagline: 'Specialist landlord cover for the building and its contents.',
     price: null,
-    priceText: 'Quote on request',
+    priceText: 'Price on request',
     titleName: 'Landlord Buildings and Contents Insurance',
     whatItIs:
       'Specialist landlord insurance covering the building and any contents you provide against risks such as theft, fire, storm and flood, with loss of rent and public liability cover included. Cover depends on the property, so it is priced by quote.',
@@ -867,7 +867,7 @@ export const SERVICES: Service[] = [
       },
       {
         q: 'Does it include contents I provide?',
-        a: 'Contents you provide with a furnished let can be covered. Tell us what you supply when you ask for a quote.',
+        a: 'Contents you provide with a furnished let can be covered. Tell us what you supply when you ask for an estimate.',
       },
     ],
     related: ['rent-guarantee', 'eicr', 'gas-safety'],
@@ -901,9 +901,9 @@ export function startsAt(service: Service): boolean {
   return Boolean(service.from) || service.pricing.some((l) => l.mode === 'add')
 }
 
-/** Headline price text for a service, for example "from £70" or "Quote on request". */
+/** Headline price text for a service, for example "from £70" or "Price on request". */
 export function headlinePrice(service: Service): string {
-  if (service.price === null) return service.priceText ?? 'Quote on request'
+  if (service.price === null) return service.priceText ?? 'Price on request'
   const v = formatGBP(service.price)
   // Non-breaking space, so "from" never sits on a different line to the figure.
   return `${startsAt(service) ? 'from\u00a0' : ''}${v}${service.unit ? ` ${service.unit}` : ''}`
@@ -912,7 +912,7 @@ export function headlinePrice(service: Service): string {
 export function serviceTitle(service: Service): string {
   const price =
     service.price === null
-      ? service.priceText ?? 'Quote on request'
+      ? service.priceText ?? 'Price on request'
       : `${startsAt(service) ? 'From ' : ''}${formatGBP(service.price)}${service.unit ? ` ${service.unit}` : ''}`
   return `${service.titleName} | ${price} | Landlord Help`
 }

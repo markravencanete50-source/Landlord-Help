@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useState } from 'react'
 import { showDay } from '@/lib/crm'
 import { REGIONS } from '@/lib/property-check'
@@ -20,9 +19,6 @@ export function RegionDates() {
         Register by <strong>{showDay(r.closes)}</strong>
         <span>Registration for {r.name} runs from {showDay(r.opens)}. You can register sooner.</span>
       </p>
-      <Link href="/guides/register-your-rental-property" className="btn btn--sun">
-        What you need to register
-      </Link>
     </div>
   )
 }

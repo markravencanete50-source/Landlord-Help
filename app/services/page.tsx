@@ -38,7 +38,7 @@ export default function ServicesPage() {
       <CtaBand
         title="Not sure what you need?"
         text="Read the guides on gas safety, electrical safety and EPCs, or send us the property details."
-        primary={{ href: '/quote', label: 'Get a quote' }}
+        primary={{ href: '/quote', label: 'Request an estimate' }}
         secondary={{ href: '/guides', label: 'Read the guides' }}
       />
       <JsonLd data={itemList} />

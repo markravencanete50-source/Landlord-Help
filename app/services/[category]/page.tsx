@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const prices = list.map((s) => s.price).filter((p): p is number => p !== null)
   const low = prices.length ? Math.min(...prices) : null
   return pageMeta({
-    title: `${c.title} | ${low !== null ? `From ${formatGBP(low)}` : 'Quotes'} | Landlord Help`,
+    title: `${c.title} | ${low !== null ? `From ${formatGBP(low)}` : 'Estimates'} | Landlord Help`,
     description: `${c.blurb} ${list.length} service${list.length === 1 ? '' : 's'}, each priced on its own, for landlords and letting agents.`,
     path: `/services/${c.id}`,
     absolute: true,
@@ -89,8 +89,8 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
       </section>
       <CtaBand
         title="Need more than one?"
-        text="Select several services on one quote request, for one property or many."
-        primary={{ href: '/quote', label: 'Get a quote' }}
+        text="Select several services on one estimate request, for one property or many."
+        primary={{ href: '/quote', label: 'Request an estimate' }}
         secondary={{ href: '/services', label: 'See all services' }}
       />
       <JsonLd

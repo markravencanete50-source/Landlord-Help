@@ -47,7 +47,7 @@ export default function ForLandlordsPage() {
               You pay only for the services you book. Nothing is taken from your rent, and there is no management agreement.
             </p>
             <div className="btn-row">
-              <Link href="/quote?audience=landlord" className="btn">Get a quote</Link>
+              <Link href="/quote?audience=landlord" className="btn">Request an estimate</Link>
             </div>
           </div>
         }
@@ -100,7 +100,7 @@ export default function ForLandlordsPage() {
       <CtaBand
         title="Pay for the job, not the percentage."
         text="Choose only what you need and we confirm the price and the date."
-        primary={{ href: '/quote?audience=landlord', label: 'Get a quote' }}
+        primary={{ href: '/quote?audience=landlord', label: 'Request an estimate' }}
         secondary={{ href: '/guides', label: 'Read the guides' }}
       />
       <JsonLd data={breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'For landlords', path: '/for-landlords' }])} />

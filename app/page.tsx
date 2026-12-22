@@ -1,92 +1,81 @@
 import Link from 'next/link'
-import { HeroFilm } from '@/components/HeroFilm'
-import { PropertyCheck } from '@/components/PropertyCheck'
-import { RegionDates } from '@/components/RegionDates'
 import { FaqList } from '@/components/FaqList'
+import { HeroFilm } from '@/components/HeroFilm'
 import { JsonLd } from '@/components/JsonLd'
+import { ServiceSearch } from '@/components/ServiceSearch'
+import { CATEGORY_CARD } from '@/lib/category-images'
 import { LANDLORD_FAQS } from '@/lib/faqs'
-import { CATEGORIES, SERVICES, getService, headlinePrice, servicePath, servicesIn } from '@/lib/services'
-import { formatGBP } from '@/lib/pricing'
 import { pageMeta, faqLd } from '@/lib/seo'
-import { CATEGORY_IMAGE } from '@/lib/category-images'
+import { CATEGORIES, getService, headlinePrice, servicePath, servicesIn } from '@/lib/services'
 import './home.css'
 
 export const metadata = pageMeta({
   title: 'Landlord Services at Fixed Prices | Gas Safety, EICR, EPC, Inventories | Landlord Help',
   description:
-    'Every landlord service priced up front: gas safety certificates, EICRs, EPCs, inventories, referencing and more. For landlords and letting agents. Request a quote in minutes.',
+    'Every landlord service priced up front: gas safety certificates, EICRs, EPCs, inventories, referencing and more. For landlords and letting agents. Request an estimate in minutes.',
   path: '/',
   absolute: true,
 })
 
-const POPULAR = ['gas-safety', 'eicr', 'epc', 'inventory-handover', 'check-out', 'referencing-service', 'document-tenancy-checks']
+/** One tap from the first screen. */
+const QUICK = ['gas-safety', 'eicr', 'epc', 'inventory-handover', 'referencing-service', 'document-tenancy-checks']
 
-/** Order and size of the picture wall: the safety certificates lead because every landlord needs them. */
-const WALL = ['compliance', 'inventory', 'legal', 'marketing', 'referencing', 'insurance'] as const
+/** What every landlord must have comes first. */
+const ORDER = ['compliance', 'inventory', 'referencing', 'legal', 'marketing', 'insurance'] as const
+
+const FAQS = LANDLORD_FAQS.slice(0, 4)
 
 export default function Home() {
-  const popular = POPULAR.map((id) => getService(id)).filter((s): s is NonNullable<typeof s> => Boolean(s))
   return (
     <>
       <section className="hero" aria-labelledby="hero-title">
         <HeroFilm />
         <div className="hero__in">
           <h1 id="hero-title">Every rental job, priced.</h1>
-          <p>Safety certificates, inventories, referencing and more, for landlords and letting agents. Book one job or all of them.</p>
-          <div className="btn-row">
-            <Link href="/quote" className="btn btn--sun">
-              Get a quote
-            </Link>
-            <a href="#check" className="btn btn--white">
-              See what your rental needs
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <PropertyCheck />
-
-      <section className="rates-sec" aria-labelledby="price-title">
-        <div className="rates-sec__pic" data-reveal="">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/job-viewing.webp" alt="An agent showing a family around a kitchen" width={900} height={1100} loading="lazy" />
-        </div>
-        <div className="rates-sec__list">
-          <h2 id="price-title">Prices for the essentials</h2>
-          <ul>
-            {popular.map((s) => (
-              <li key={s.id} data-reveal="">
-                <Link href={servicePath(s)}>
-                  <span>{s.short}</span>
-                  <strong>{headlinePrice(s)}</strong>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <Link href="/services" className="btn btn--dark">
-            See all {SERVICES.length} services
-          </Link>
-        </div>
-      </section>
-
-      <section className="wall-sec" aria-labelledby="cats-title">
-        <div className="wrap">
-          <h2 id="cats-title">From first advert to final deposit</h2>
-          <ul className="wall">
-            {WALL.map((id) => {
-              const c = CATEGORIES.find((x) => x.id === id)
-              if (!c) return null
-              const prices = servicesIn(c.id).map((s) => s.price).filter((p): p is number => p !== null)
+          <p>Certificates, inventories, referencing and more, for landlords and letting agents.</p>
+          <ServiceSearch />
+          <ul className="quick" aria-label="Go straight to">
+            {QUICK.map((id) => {
+              const s = getService(id)
               return (
-                <li key={id} className={`wall__${id}`} data-reveal="">
-                  <Link href={`/services/${id}`}>
+                s && (
+                  <li key={id}>
+                    <Link href={servicePath(s)}>{s.short}</Link>
+                  </li>
+                )
+              )
+            })}
+          </ul>
+        </div>
+      </section>
+
+      <section className="all" id="services" aria-labelledby="all-title">
+        <div className="wrap">
+          <div className="all__head">
+            <h2 id="all-title">All services and prices</h2>
+            <Link href="/what-you-need">Not sure what you need?</Link>
+          </div>
+          <ul className="groups">
+            {ORDER.map((cid) => {
+              const c = CATEGORIES.find((x) => x.id === cid)
+              if (!c) return null
+              return (
+                <li key={cid} className="group">
+                  <Link href={`/services/${cid}`} className="group__head">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={CATEGORY_IMAGE[id]} alt="" width={900} height={600} loading="lazy" decoding="async" />
-                    <span className="wall__text">
-                      <strong>{c.short}</strong>
-                      <span>From {formatGBP(Math.min(...prices))}</span>
-                    </span>
+                    <img src={CATEGORY_CARD[cid]} alt="" width={960} height={640} loading="lazy" decoding="async" />
+                    <h3>{c.short}</h3>
                   </Link>
+                  <ul>
+                    {servicesIn(c.id).map((s) => (
+                      <li key={s.id}>
+                        <Link href={servicePath(s)}>
+                          <span>{s.short}</span>
+                          <strong>{headlinePrice(s)}</strong>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 </li>
               )
             })}
@@ -94,61 +83,43 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="flow-sec" aria-labelledby="how-title">
+      <section className="steps3" aria-labelledby="how-title">
         <div className="wrap">
-          <h2 id="how-title">You ask, we agree a price, it gets done</h2>
+          <h2 id="how-title">How it works</h2>
           <ol>
-            <li data-reveal="">
+            <li>
               <h3>Ask</h3>
-              <p>Pick the jobs, add the property and a date that suits. It takes three short steps.</p>
+              <p>Pick the jobs, add the property and a date that suits.</p>
             </li>
-            <li data-reveal="">
+            <li>
               <h3>Agree</h3>
-              <p>We reply with the exact price and a booking date. Nothing is charged online, and nothing is booked until you say yes.</p>
+              <p>We confirm the exact price and date. Nothing is charged online.</p>
             </li>
-            <li data-reveal="">
+            <li>
               <h3>Done</h3>
-              <p>A qualified engineer, assessor or clerk does the job. You get the certificate or report digitally, ready to send on.</p>
+              <p>The job is carried out and you get the certificate or report digitally.</p>
             </li>
           </ol>
+          <Link href="/quote" className="btn btn--dark">
+            Request an estimate
+          </Link>
         </div>
       </section>
 
-      <section className="reg-sec" aria-labelledby="reg-title">
-        <div className="wrap">
-          <div data-reveal="">
-            <h2 id="reg-title">The landlord register is open</h2>
-            <p>
-              Every private landlord in England must now register each property they let. You will be asked for gas, electrical and
-              energy certificates, and not registering can mean a penalty of up to £7,000.
-            </p>
-            <p>
-              <Link href="/guides/renters-rights-act-for-landlords">What else changed for landlords in 2026</Link>
-            </p>
-          </div>
-          <RegionDates />
+      <section className="duo" aria-label="More help">
+        <div>
+          <h2>Letting agents</h2>
+          <p>Send up to 10 properties in one request and get one invoice a month.</p>
+          <Link href="/for-agents" className="btn btn--sun">
+            How it works for agents
+          </Link>
         </div>
-      </section>
-
-      <section className="agent-sec" aria-labelledby="agent-title">
-        <div className="agent-sec__text" data-reveal="">
-          <h2 id="agent-title">Letting agents, send us the list</h2>
-          <p>
-            Up to 10 properties in one request, your own reference on every job, and one invoice a month. Certificates and reports
-            come back ready to pass to your landlords.
-          </p>
-          <div className="btn-row">
-            <Link href="/trade-account" className="btn btn--sun">
-              Open a trade account
-            </Link>
-            <Link href="/for-agents" className="btn btn--ghost">
-              How outsourcing works
-            </Link>
-          </div>
-        </div>
-        <div className="agent-sec__pic">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/agents-office-desk.webp" alt="Two people working at desks in a letting office" width={1200} height={900} loading="lazy" />
+        <div>
+          <h2>Landlord register</h2>
+          <p>Landlords in England must register every property they let. Check your region&rsquo;s deadline.</p>
+          <Link href="/guides/register-your-rental-property" className="btn btn--dark">
+            Check my deadline
+          </Link>
         </div>
       </section>
 
@@ -159,11 +130,11 @@ export default function Home() {
           <h2 id="faq-title" className="sec-title">
             Common questions
           </h2>
-          <FaqList faqs={LANDLORD_FAQS} />
+          <FaqList faqs={FAQS} />
         </div>
       </section>
 
-      <JsonLd data={faqLd(LANDLORD_FAQS)} />
+      <JsonLd data={faqLd(FAQS)} />
     </>
   )
 }

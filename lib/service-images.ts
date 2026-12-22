@@ -1,4 +1,4 @@
-import { CATEGORY_IMAGE } from './category-images'
+import { CATEGORY_CARD, CATEGORY_IMAGE } from './category-images'
 import type { CategoryId } from './services'
 
 /** Real photographs that show the actual job. Anything not listed uses its category photograph. */
@@ -12,6 +12,7 @@ const SERVICE_IMAGE: Record<string, { src: string; alt: string }> = {
   'rent-guarantee': { src: '/images/job-calculator.webp', alt: 'Working out figures on a calculator' },
 }
 
-export function serviceImage(id: string, category: CategoryId): { src: string; alt: string } {
-  return SERVICE_IMAGE[id] ?? { src: CATEGORY_IMAGE[category], alt: '' }
+export function serviceImage(id: string, category: CategoryId): { src: string; alt: string; card: string } {
+  const own = SERVICE_IMAGE[id]
+  return own ? { ...own, card: `/images/cards/${id}.webp` } : { src: CATEGORY_IMAGE[category], alt: '', card: CATEGORY_CARD[category] }
 }

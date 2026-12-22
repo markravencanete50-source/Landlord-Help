@@ -14,7 +14,7 @@ const HELP_LINKS: FooterLink[] = [
 const COMPANY_LINKS: FooterLink[] = [
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
-  { href: '/quote', label: 'Get a quote' },
+  { href: '/quote', label: 'Request an estimate' },
 ]
 
 const SERVICE_LINKS: FooterLink[] = [

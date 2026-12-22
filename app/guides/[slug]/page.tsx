@@ -6,6 +6,7 @@ import { FaqList } from '@/components/FaqList'
 import { Sources } from '@/components/Sources'
 import { REVIEWED_ON } from '@/lib/service-depth'
 import { serviceImage } from '@/lib/service-images'
+import { RegionDates } from '@/components/RegionDates'
 import { JsonLd } from '@/components/JsonLd'
 import { CtaBand } from '@/components/ServiceCta'
 import { GUIDES, getGuide } from '@/lib/guides'
@@ -58,6 +59,7 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
             <p className="updated">
               Last checked <time dateTime={REVIEWED_ON.iso}>{REVIEWED_ON.text}</time>
             </p>
+            {g.slug === 'register-your-rental-property' && <RegionDates />}
             {g.body.map((b, i) => {
               if (b.type === 'h2') return <h2 key={i}>{b.text}</h2>
               if (b.type === 'ul')
@@ -106,7 +108,7 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
               ))}
             </ul>
             <Link href={quoteHref} className="btn">
-              Get a quote
+              Request an estimate
             </Link>
             <p className="pricebox__note">Nothing is charged online. We confirm the price and date first.</p>
           </aside>
@@ -123,7 +125,7 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
       <CtaBand
         title="Need it done?"
         text="Our team arranges the engineers and assessors. Send a request and we confirm the price and date."
-        primary={{ href: quoteHref, label: 'Get a quote' }}
+        primary={{ href: quoteHref, label: 'Request an estimate' }}
         secondary={{ href: '/guides', label: 'More guides' }}
       />
       <JsonLd data={article} />

@@ -92,7 +92,7 @@ export default function ForAgentsPage() {
         imageAlt="Two people working at desks in a letting office"
         ctas={[
           { label: 'Open a trade account', href: '/trade-account' },
-          { label: 'Get a quote', href: '/quote?audience=agent', variant: 'ghost' },
+          { label: 'Request an estimate', href: '/quote?audience=agent', variant: 'ghost' },
         ]}
       />
 
@@ -210,7 +210,7 @@ export default function ForAgentsPage() {
         title="Send us your first job."
         text="Open a trade account, or send a one-off request and see how it works."
         primary={{ href: '/trade-account', label: 'Open a trade account' }}
-        secondary={{ href: '/quote?audience=agent', label: 'Get a quote' }}
+        secondary={{ href: '/quote?audience=agent', label: 'Request an estimate' }}
       />
       <JsonLd data={faqLd(AGENT_FAQS)} />
       <JsonLd data={breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'For agents', path: '/for-agents' }])} />

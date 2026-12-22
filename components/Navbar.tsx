@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { CATEGORIES } from '@/lib/services'
+import { CATEGORIES, servicePath, servicesIn } from '@/lib/services'
 import { SITE_NAME } from '@/lib/config'
 
 type NavItem = { href: string; label: string }
@@ -28,10 +28,39 @@ function NavDropdown({ label, href, items, active }: { label: string; href: stri
   )
 }
 
-const SERVICE_ITEMS: NavItem[] = [
-  { href: '/services', label: 'All services and prices' },
-  ...CATEGORIES.map((c) => ({ href: `/services/${c.id}`, label: c.short })),
-]
+/** Every service, grouped. Phones show the six groups and "All services", so the menu stays short. */
+function ServicesMenu({ active }: { active: boolean }) {
+  return (
+    <div className="lh-nav__dd lh-nav__dd--wide">
+      <Link href="/services" className="lh-nav__dd-trigger" aria-haspopup="true" aria-current={active ? 'page' : undefined}>
+        Services and prices
+        <span className="lh-nav__dd-caret" aria-hidden="true">&#9662;</span>
+      </Link>
+      <div className="lh-nav__dd-menu mega">
+        {CATEGORIES.map((c) => (
+          <div key={c.id}>
+            <Link href={`/services/${c.id}`} className="lh-nav__dd-item mega__group">
+              {c.short}
+            </Link>
+            {servicesIn(c.id).map((s) => (
+              <Link key={s.id} href={servicePath(s)} className="lh-nav__dd-item mega__item">
+                {s.short}
+              </Link>
+            ))}
+          </div>
+        ))}
+        <div className="mega__foot">
+          <Link href="/services" className="lh-nav__dd-item">
+            All services and prices
+          </Link>
+          <Link href="/what-you-need" className="lh-nav__dd-item">
+            Not sure what you need?
+          </Link>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 const AGENT_ITEMS: NavItem[] = [
   { href: '/for-agents', label: 'How outsourcing works' },
@@ -87,12 +116,12 @@ export function Navbar() {
         </button>
 
         <div id="lh-nav-links" className={`lh-nav__links${open ? ' lh-nav__links--open' : ''}`}>
-          <NavDropdown label="Services and prices" href="/services" items={SERVICE_ITEMS} active={is('/services')} />
+          <ServicesMenu active={is('/services')} />
           <NavDropdown label="For agents" href="/for-agents" items={AGENT_ITEMS} active={is('/for-agents') || is('/trade-account')} />
           <NavDropdown label="Guides" href="/guides" items={GUIDE_ITEMS} active={is('/guides') || is('/for-landlords')} />
           <NavDropdown label="About" href="/about" items={ABOUT_ITEMS} active={is('/about') || is('/contact')} />
           <Link href="/quote" className="nav-btn-primary">
-            Get a quote
+            Request an estimate
           </Link>
         </div>
       </div>

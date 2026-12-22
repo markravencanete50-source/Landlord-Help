@@ -780,7 +780,7 @@ export const SERVICE_DEPTH: Record<string, ServiceDepth> = {
     },
     process: [
       { t: 'Tell us what has happened', d: 'The tenancy start date, the problem, what is owed and what you have tried so far.' },
-      { t: 'We look at the options', d: 'Which ground may apply, the notice period and what is missing. You get a quote before any work begins.' },
+      { t: 'We look at the options', d: 'Which ground may apply, the notice period and what is missing. You get a clear price before any work begins.' },
       { t: 'The notice is prepared', d: 'On the correct form, with the ground, facts and dates set out.' },
       { t: 'The notice is served', d: 'With a record of how and when, which you will need as proof.' },
       { t: 'The notice period runs', d: 'Many cases settle here, with a payment plan or an agreed leaving date.' },
@@ -829,7 +829,7 @@ export const SERVICE_DEPTH: Record<string, ServiceDepth> = {
     process: [
       { t: 'Describe the problem', d: 'What happened, when, and what you want to achieve.' },
       { t: 'We pass it to the right partner', d: 'They tell you whether they can help and what they need to see.' },
-      { t: 'You get a quote', d: 'The scope and price are set out before you agree to anything.' },
+      { t: 'You get a price', d: 'The scope and price are set out before you agree to anything.' },
       { t: 'The work begins', d: 'You deal directly with the people handling your case.' },
     ],
     prepare: [
@@ -939,7 +939,7 @@ export const SERVICE_DEPTH: Record<string, ServiceDepth> = {
     },
     faqs: [
       { q: 'Do I need contents cover for an unfurnished property?', a: 'Possibly. Carpets, curtains, blinds and white goods may count as contents. Check what your buildings policy includes.' },
-      { q: 'Does it cover damage by a tenant?', a: 'Some policies include it and others offer it as an extra. Ask about both accidental and malicious damage when you get a quote.' },
+      { q: 'Does it cover damage by a tenant?', a: 'Some policies include it and others offer it as an extra. Ask about both accidental and malicious damage when you ask for a price.' },
     ],
     sources: [S.safety],
   },

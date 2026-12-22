@@ -14,8 +14,8 @@ export function ServiceRow({ service: s, level = 3 }: { service: Service; level?
         <p className="prow__tag">{s.tagline}</p>
       </div>
       <p className="prow__price">{headlinePrice(s)}</p>
-      <Link href={`/quote?services=${s.id}`} className="btn btn--outline prow__cta" aria-label={`${s.price === null ? 'Get a quote for' : 'Book'} ${s.name}`}>
-        {s.price === null ? 'Quote' : 'Book'}
+      <Link href={`/quote?services=${s.id}`} className="btn btn--outline prow__cta" aria-label={`${s.price === null ? 'Request an estimate for' : 'Book'} ${s.name}`}>
+        {s.price === null ? 'Estimate' : 'Book'}
       </Link>
     </li>
   )

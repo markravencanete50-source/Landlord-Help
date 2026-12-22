@@ -14,7 +14,7 @@ export const AGENT_FAQS: Faq[] = [
   },
   {
     q: 'Can I book many properties or jobs in one request?',
-    a: 'Yes. Choose letting agent on the quote form and add each property with its postcode, address and bedrooms, up to 10 in one request. For a longer list, say so in the notes. You can also add your branch and your own reference for the landlord or client.',
+    a: 'Yes. Choose letting agent on the estimate form and add each property with its postcode, address and bedrooms, up to 10 in one request. For a longer list, say so in the notes. You can also add your branch and your own reference for the landlord or client.',
   },
   {
     q: 'What do the reports look like, and can I pass them to landlords and tenants?',
@@ -30,7 +30,7 @@ export const AGENT_FAQS: Faq[] = [
   },
   {
     q: 'Who carries out the work, and which areas do you cover?',
-    a: 'The jobs are delivered by the House of Lettings team and its qualified engineers, assessors and inventory clerks. Gas safety checks are carried out by Gas Safe registered engineers. Enter the property postcode on the quote form and we will confirm whether we can cover it.',
+    a: 'The jobs are delivered by the House of Lettings team and its qualified engineers, assessors and inventory clerks. Gas safety checks are carried out by Gas Safe registered engineers. Enter the property postcode on the estimate form and we will confirm whether we can cover it.',
   },
 ]
 
@@ -45,7 +45,7 @@ export const LANDLORD_FAQS: Faq[] = [
   },
   {
     q: 'How does booking work, and when do I pay?',
-    a: 'Send a quote request with the services, the property and your preferred date. Our team confirms the exact price and the date with you before anything is booked. You pay nothing online, and payment is agreed with you when the price and date are confirmed.',
+    a: 'Send an estimate request with the services, the property and your preferred date. Our team confirms the exact price and the date with you before anything is booked. You pay nothing online, and payment is agreed with you when the price and date are confirmed.',
   },
   {
     q: 'Do I need to be at the property?',
@@ -57,10 +57,10 @@ export const LANDLORD_FAQS: Faq[] = [
   },
   {
     q: 'Are the prices final?',
-    a: 'Prices marked "from" depend on the size and location of the property, and some services are quoted per case. We confirm the exact price with you before you commit.',
+    a: 'Prices marked "from" depend on the size and location of the property, and some services are priced per case. We confirm the exact price with you before you commit.',
   },
   {
     q: 'Which parts of the UK do you cover?',
-    a: 'Enter the property postcode on the quote form and we will confirm whether we can cover it. Legal information on this site is written for England unless stated.',
+    a: 'Enter the property postcode on the estimate form and we will confirm whether we can cover it. Legal information on this site is written for England unless stated.',
   },
 ]
