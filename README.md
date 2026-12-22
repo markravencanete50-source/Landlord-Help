@@ -50,6 +50,7 @@ Every form (quote, trade account, contact) is saved as an order with its contact
 
 - `lib/crm.ts`: stages, next steps, renewal timings and offer suggestions. `lib/server/*`: database, sessions and all reads and writes. Browsers never reach the database (`firestore.rules` denies everything).
 - Sign in uses Firebase Auth, but only addresses with an active `admins/{email}` document get in. Set `active` to false to remove someone.
+- First set-up: `node scripts/connect-firebase.mjs` (project `landlord-help-uk`, database in London).
 - Add an admin: `node --env-file=.env.local scripts/create-admin.mjs name@example.com "Full Name"`.
 - Do not import `firebase-admin/auth`. It breaks on Vercel.
 - Reminders and offers may only go to contacts with `marketing: 'yes'` (the optional tick box on the forms).

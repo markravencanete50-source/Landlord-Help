@@ -14,7 +14,11 @@ const email = emailArg.trim().toLowerCase()
 let password = process.env.ADMIN_PASSWORD
 if (!password) {
   const rl = createInterface({ input: process.stdin, output: process.stdout })
-  password = await rl.question('Password for this admin (at least 12 characters): ')
+  const asked = rl.question('Password for this admin (at least 12 characters, hidden as you type): ')
+  // Keep the typed characters off the screen.
+  rl._writeToOutput = () => {}
+  password = await asked
+  console.log()
   rl.close()
 }
 if (password.length < 12) {
