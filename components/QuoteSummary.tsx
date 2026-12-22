@@ -1,20 +1,19 @@
-import { formatGBP, priceFor } from '@/lib/pricing'
-import type { Audience } from '@/lib/pricing'
+import { formatGBP } from '@/lib/pricing'
 import { getService, headlinePrice } from '@/lib/services'
 
 /** Running estimate beside the quote form (a bar at the bottom of the screen on phones). */
-export function QuoteSummary({ services, audience, properties }: { services: string[]; audience: Audience; properties: number }) {
+export function QuoteSummary({ services, properties }: { services: string[]; properties: number }) {
   const chosen = services.map(getService).filter((s): s is NonNullable<typeof s> => Boolean(s))
   const priced = chosen.filter((s) => s.price !== null)
   const quoted = chosen.length - priced.length
-  const total = priced.reduce((n, s) => n + priceFor(s.price as number, audience), 0) * properties
+  const total = priced.reduce((n, s) => n + (s.price as number), 0) * properties
   const figure = priced.length > 0 ? `from ${formatGBP(total)}` : chosen.length > 0 ? 'Quoted for you' : formatGBP(0)
   const count = `${chosen.length} ${chosen.length === 1 ? 'service' : 'services'}${properties > 1 ? `, ${properties} properties` : ''}`
   return (
     <aside className="qsum" aria-label="Your estimate">
       <div className="qsum__top">
         <div>
-          <p className="qsum__label">{audience === 'agent' ? 'Trade estimate' : 'Your estimate'}</p>
+          <p className="qsum__label">Your estimate</p>
           <p className="qsum__count">{count}</p>
         </div>
         <p className="qsum__total" aria-live="polite">
@@ -29,7 +28,7 @@ export function QuoteSummary({ services, audience, properties }: { services: str
             {chosen.map((s) => (
               <li key={s.id}>
                 <span>{s.short}</span>
-                <span>{headlinePrice(s, audience)}</span>
+                <span>{headlinePrice(s)}</span>
               </li>
             ))}
           </ul>

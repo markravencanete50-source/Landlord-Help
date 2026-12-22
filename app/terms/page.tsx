@@ -23,8 +23,7 @@ export default function TermsPage() {
           <h2>Prices</h2>
           <p>
             Prices shown on the website are guides. Prices marked &ldquo;from&rdquo; depend on the property, and some
-            services are quoted per case. The price we confirm with you is the price that applies. Trade prices apply to
-            letting agents with an agreed trade account.
+            services are quoted per case. The price we confirm with you is the price that applies.
           </p>
           <h2>Payment</h2>
           <p>No payment is taken on this website. Payment terms are agreed when a booking is confirmed.</p>

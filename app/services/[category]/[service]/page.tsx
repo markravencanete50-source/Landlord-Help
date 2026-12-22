@@ -5,14 +5,12 @@ import { PageHero } from '@/components/PageHero'
 import { FaqList } from '@/components/FaqList'
 import { JsonLd } from '@/components/JsonLd'
 import { ServicePriceTable } from '@/components/ServicePriceTable'
-import { ServicePrice } from '@/components/ServicePrice'
 import { ServiceRow } from '@/components/ServiceRow'
 import { Aud } from '@/components/Aud'
-import { AudienceSwitch } from '@/components/AudienceSwitch'
-import { SERVICES, getCategory, getService, serviceTitle, servicePath, startsAt } from '@/lib/services'
+import { SERVICES, getCategory, getService, headlinePrice, serviceTitle, servicePath, startsAt } from '@/lib/services'
 import { absoluteUrl, SITE_NAME } from '@/lib/config'
 import { breadcrumbLd, faqLd, pageMeta } from '@/lib/seo'
-import { discountPercent, formatGBP } from '@/lib/pricing'
+import { formatGBP } from '@/lib/pricing'
 
 type Params = { category: string; service: string }
 
@@ -29,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const priceSentence =
     s.price === null
       ? 'Quote on request.'
-      : `${startsAt(s) ? 'From ' : ''}${formatGBP(s.price)}${s.unit ? ` ${s.unit}` : ''}, with trade pricing for letting agents.`
+      : `${startsAt(s) ? 'From ' : ''}${formatGBP(s.price)}${s.unit ? ` ${s.unit}` : ''}.`
   return pageMeta({
     title: serviceTitle(s),
     description: `${s.tagline} ${priceSentence} Request a booking online.`,
@@ -84,16 +82,15 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
         aside={
           <aside className="pricebox" aria-label="Price">
             <div>
-              <span className="lbl">{s.price === null ? 'Price' : <Aud landlord="Landlord price" agent="Trade price" />}</span>
+              <span className="lbl">Price</span>
               <span className="big">
-                <ServicePrice service={s} />
+                {headlinePrice(s)}
               </span>
             </div>
             <Link href={quoteHref} className="btn">
               {bookLabel}
             </Link>
             <p className="pricebox__note">Nothing is charged online. We confirm the price and date first.</p>
-            {s.price !== null && <AudienceSwitch />}
           </aside>
         }
       />
@@ -116,14 +113,7 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
           <div className="svc__side">
             <h2>Price breakdown</h2>
             <ServicePriceTable lines={s.pricing} />
-            {s.price !== null && (
-              <p className="svc__note">
-                <Aud
-                  landlord="Prices include VAT where it applies."
-                  agent={`Trade prices are ${discountPercent}% below the landlord price and need a trade account. Prices include VAT where it applies.`}
-                />
-              </p>
-            )}
+            {s.price !== null && <p className="svc__note">Prices include VAT where it applies.</p>}
             <h2>Good to know</h2>
             <ul className="bullets">
               {s.goodToKnow.map((g) => (
@@ -162,7 +152,7 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
         <p>
           <span>{s.short}</span>
           <strong>
-            <ServicePrice service={s} />
+            {headlinePrice(s)}
           </strong>
         </p>
         <Link href={quoteHref} className="btn">

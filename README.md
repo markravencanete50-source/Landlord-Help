@@ -27,8 +27,8 @@ The three forms (`/quote`, `/trade-account`, `/contact`) POST to `app/api/*`. Th
 
 ## Where things live
 
-- `lib/services.ts`: the 19 services in 6 categories (copy, pricing lines, FAQs). Adapted from the House of Lettings catalogue (`lib/additionalServices.ts`, `lib/serviceCart.ts`) with the current live office prices.
-- `lib/config.ts`: `TRADE_DISCOUNT` (placeholder, 10%), `CONTACT_PHONE` and `CONTACT_EMAIL` (empty = hidden), site name/URL.
+- `lib/services.ts`: the 19 services in 6 categories (copy, pricing lines, FAQs). Adapted from the House of Lettings catalogue (`lib/additionalServices.ts`, `lib/serviceCart.ts`) with its standard prices (not the reduced office prices).
+- `lib/config.ts`: `CONTACT_PHONE` and `CONTACT_EMAIL` (empty = hidden), site name/URL.
 - `lib/guides.ts`: the three guides.
 - `lib/validation.ts`: validation shared by browser and server.
 - `app/`: routes. `components/`: UI.
@@ -36,7 +36,7 @@ The three forms (`/quote`, `/trade-account`, `/contact`) POST to `app/api/*`. Th
 
 ## Before launch (owner)
 
-- Confirm the trade discount (`TRADE_DISCOUNT`) and the "branded reports" and monthly invoicing promises.
+- Confirm the "branded reports" and monthly invoicing promises.
 - Confirm whether prices are VAT inclusive; pages say "include VAT where it applies".
 - Legal review: all legal wording (Renters' Rights Act checklist, eviction notice, EICR/gas/EPC statements, privacy, terms). Nothing on the pages marks them as unreviewed. Privacy and terms still need: legal entity name, address and company number, data retention periods, payment and cancellation terms, notice periods and missed visit charges, liability review.
 - Confirm insurance and legal services wording (regulatory status of whoever arranges the products).

@@ -32,8 +32,7 @@ export default function AboutPage() {
               and agents only need a certificate, an inventory or a set of references. Landlord Help exists for that.
             </p>
             <p>
-              There are two audiences. Letting and estate agents can outsource jobs on a trade account with trade
-              prices, monthly invoicing and bulk booking. Private landlords can book what they need with no management
+              There are two audiences. Letting and estate agents can outsource jobs on a trade account with monthly invoicing and bulk booking. Private landlords can book what they need with no management
               fee.
             </p>
             <h2>Who does the work</h2>

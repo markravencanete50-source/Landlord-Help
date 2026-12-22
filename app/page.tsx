@@ -1,21 +1,20 @@
 import Link from 'next/link'
 import { AudienceSwitch } from '@/components/AudienceSwitch'
 import { QuoteBox } from '@/components/QuoteBox'
-import { ServicePrice } from '@/components/ServicePrice'
 import { FaqList } from '@/components/FaqList'
 import { JsonLd } from '@/components/JsonLd'
 import { CtaBand } from '@/components/ServiceCta'
 import { Aud, AudBlock } from '@/components/Aud'
 import { AGENT_FAQS, LANDLORD_FAQS, allFaqs } from '@/lib/faqs'
-import { CATEGORIES, SERVICES, getService, servicePath, servicesIn } from '@/lib/services'
-import { formatGBP, tradePrice } from '@/lib/pricing'
+import { CATEGORIES, SERVICES, getService, headlinePrice, servicePath, servicesIn } from '@/lib/services'
+import { formatGBP } from '@/lib/pricing'
 import { pageMeta, faqLd } from '@/lib/seo'
 import { DELIVERED_BY } from '@/lib/config'
 
 export const metadata = pageMeta({
   title: 'Landlord Services at Fixed Prices | Gas Safety, EICR, EPC, Inventories | Landlord Help',
   description:
-    'Every landlord service priced up front: gas safety certificates, EICRs, EPCs, inventories, referencing and more. Trade pricing for letting agents. Request a quote in minutes.',
+    'Every landlord service priced up front: gas safety certificates, EICRs, EPCs, inventories, referencing and more. For landlords and letting agents. Request a quote in minutes.',
   path: '/',
   absolute: true,
 })
@@ -38,7 +37,7 @@ const LANDLORD_STEPS = [
 ]
 
 const AGENT_STEPS = [
-  { t: 'Open a trade account', d: 'Tell us about your agency. Your trade rate is confirmed when the account is set up.' },
+  { t: 'Open a trade account', d: 'Tell us about your agency and we get in touch to set the account up.' },
   { t: 'Send the jobs', d: 'Book one job, or up to 10 properties and several services in a single request.' },
   { t: 'One invoice a month', d: 'Reports and certificates come back digitally, with monthly invoicing instead of paying job by job.' },
 ]
@@ -70,14 +69,14 @@ export default function Home() {
           <p className="home-hero__sub">
             <Aud
               landlord="Gas safety, EICRs, EPCs, inventories, referencing and more. Book one job at a time, with no management fee."
-              agent="Outsource inventories, safety certificates and referencing at trade prices, with one invoice a month."
+              agent="Outsource inventories, safety certificates and referencing at fixed prices, with one invoice a month."
             />
           </p>
           <AudienceSwitch />
           <QuoteBox />
           <p className="home-hero__alt">
             <Link href="/services">
-              <Aud landlord="See all services and prices" agent="See all trade prices" />
+              See all services and prices
             </Link>
           </p>
         </div>
@@ -103,10 +102,7 @@ export default function Home() {
               <Aud landlord="The jobs landlords need most" agent="The jobs agents outsource most" />
             </h2>
             <p className="sec-sub">
-              <Aud
-                landlord="Prices marked “from” depend on the size of the property."
-                agent="Trade prices. Your rate is confirmed when your account is set up."
-              />
+              Prices marked “from” depend on the size of the property.
             </p>
           </div>
           <ul className="pop">
@@ -115,7 +111,7 @@ export default function Home() {
                 <Link href={servicePath(s)}>
                   <span className="pop__name">{s.short}</span>
                   <span className="pop__price">
-                    <ServicePrice service={s} />
+                    {headlinePrice(s)}
                   </span>
                 </Link>
               </li>
@@ -149,7 +145,7 @@ export default function Home() {
                       <span className="cats__name">{c.short}</span>
                       {low !== null && (
                         <span className="cats__from">
-                          <Aud landlord={`From ${formatGBP(low)}`} agent={`From ${formatGBP(tradePrice(low))}`} />
+                          From {formatGBP(low)}
                         </span>
                       )}
                     </span>

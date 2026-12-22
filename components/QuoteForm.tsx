@@ -230,7 +230,6 @@ export function QuoteForm() {
               </div>
             </fieldset>
             <ServiceChips
-              audience={audience}
               selected={services}
               error={errors.services}
               onToggle={(id) => {
@@ -502,7 +501,7 @@ export function QuoteForm() {
           </p>
         )}
       </form>
-      <QuoteSummary services={services} audience={audience} properties={audience === 'agent' ? props.length : 1} />
+      <QuoteSummary services={services} properties={audience === 'agent' ? props.length : 1} />
     </div>
   )
 }

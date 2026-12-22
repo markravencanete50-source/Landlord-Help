@@ -2,11 +2,8 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { useAudience } from '@/lib/audience'
-import { discountPercent } from '@/lib/pricing'
 import { CATEGORIES, servicesIn } from '@/lib/services'
 import type { CategoryId, Service } from '@/lib/services'
-import { AudienceSwitch } from './AudienceSwitch'
 import { ServiceRow } from './ServiceRow'
 
 const matches = (s: Service, categoryTitle: string, words: string[]) => {
@@ -14,9 +11,8 @@ const matches = (s: Service, categoryTitle: string, words: string[]) => {
   return words.every((w) => text.includes(w))
 }
 
-/** Every service and price in one list, with a search box, category filter and landlord / trade switch. */
+/** Every service and price in one list, with a search box and a category filter. */
 export function ServiceCatalogue() {
-  const audience = useAudience()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<CategoryId | 'all'>('all')
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
@@ -45,7 +41,6 @@ export function ServiceCatalogue() {
               autoComplete="off"
             />
           </div>
-          <AudienceSwitch variant="light" />
         </div>
         <div className="pfilter" role="group" aria-label="Filter by type of service">
           <button type="button" aria-pressed={category === 'all'} onClick={() => setCategory('all')}>
@@ -58,10 +53,7 @@ export function ServiceCatalogue() {
           ))}
         </div>
         <p className="pstatus" aria-live="polite">
-          {count} {count === 1 ? 'service' : 'services'}.{' '}
-          {audience === 'agent'
-            ? `Trade prices, ${discountPercent}% below the landlord price. Your rate is confirmed when your account is set up.`
-            : 'Landlord prices.'}{' '}
+          {count} {count === 1 ? 'service' : 'services'}. The same price for landlords and letting agents.
           Prices include VAT where it applies.
         </p>
 

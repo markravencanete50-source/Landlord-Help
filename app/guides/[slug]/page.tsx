@@ -2,13 +2,11 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { PageHero } from '@/components/PageHero'
-import { Aud } from '@/components/Aud'
-import { ServicePrice } from '@/components/ServicePrice'
 import { FaqList } from '@/components/FaqList'
 import { JsonLd } from '@/components/JsonLd'
 import { CtaBand } from '@/components/ServiceCta'
 import { GUIDES, getGuide } from '@/lib/guides'
-import { getService, servicePath } from '@/lib/services'
+import { getService, headlinePrice, servicePath } from '@/lib/services'
 import { absoluteUrl, SITE_NAME } from '@/lib/config'
 import { breadcrumbLd, faqLd, pageMeta } from '@/lib/seo'
 
@@ -78,10 +76,10 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
               </div>
               <div>
                 <span className="lbl">
-                  <Aud landlord="Landlord price" agent="Trade price" />
+                  Price
                 </span>
                 <span className="big">
-                  <ServicePrice service={service} />
+                  {headlinePrice(service)}
                 </span>
               </div>
               <div className="btn-row">

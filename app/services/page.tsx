@@ -9,7 +9,7 @@ import { breadcrumbLd, pageMeta } from '@/lib/seo'
 export const metadata = pageMeta({
   title: `Landlord Services and Prices | ${SERVICES.length} Services | Landlord Help`,
   description:
-    'Gas safety, EICR, EPC, inventories, referencing, marketing, legal and insurance. Every service priced individually, with trade pricing for letting agents.',
+    'Gas safety, EICR, EPC, inventories, referencing, marketing, legal and insurance. Every service priced individually, for landlords and letting agents.',
   path: '/services',
   absolute: true,
 })

@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import type { Audience } from '@/lib/pricing'
 import { CATEGORIES, SERVICES, headlinePrice, servicesIn } from '@/lib/services'
 import type { Service } from '@/lib/services'
 import type { FieldErrors } from '@/lib/validation'
@@ -42,12 +41,12 @@ export function describedBy(id: string, error?: string, hint?: string) {
   return [hint ? `${id}-hint` : '', error ? `${id}-err` : ''].filter(Boolean).join(' ') || undefined
 }
 
-function Chip({ s, audience, checked, onToggle }: { s: Service; audience: Audience; checked: boolean; onToggle: (id: string) => void }) {
+function Chip({ s, checked, onToggle }: { s: Service; checked: boolean; onToggle: (id: string) => void }) {
   return (
     <label className="chip">
       <input type="checkbox" checked={checked} onChange={() => onToggle(s.id)} />
       <span>{s.short}</span>
-      <span className="p">{headlinePrice(s, audience)}</span>
+      <span className="p">{headlinePrice(s)}</span>
     </label>
   )
 }
@@ -58,13 +57,11 @@ export function ServiceChips({
   onToggle,
   error,
   legend = 'Services',
-  audience = 'landlord',
 }: {
   selected: string[]
   onToggle: (id: string) => void
   error?: string
   legend?: string
-  audience?: Audience
 }) {
   const [all, setAll] = useState(false)
   // Fixed when the list first shows, so ticking a box never moves the others.
@@ -81,7 +78,7 @@ export function ServiceChips({
             <p>{c.short}</p>
             <div className="chips">
               {servicesIn(c.id).map((s) => (
-                <Chip key={s.id} s={s} audience={audience} checked={selected.includes(s.id)} onToggle={onToggle} />
+                <Chip key={s.id} s={s} checked={selected.includes(s.id)} onToggle={onToggle} />
               ))}
             </div>
           </div>
@@ -89,7 +86,7 @@ export function ServiceChips({
       ) : (
         <div className="chips">
           {short.map((s) => (
-            <Chip key={s.id} s={s} audience={audience} checked={selected.includes(s.id)} onToggle={onToggle} />
+            <Chip key={s.id} s={s} checked={selected.includes(s.id)} onToggle={onToggle} />
           ))}
         </div>
       )}

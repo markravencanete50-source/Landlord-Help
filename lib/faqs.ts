@@ -2,17 +2,16 @@
 // visitor's choice (data-audience on <html>) decides which one is visible.
 // Answers only repeat what the service data (lib/services.ts) and config already state.
 
-import { discountPercent } from './pricing'
 import type { Faq } from './services'
 
 export const AGENT_FAQS: Faq[] = [
   {
     q: 'What is a trade account and how do I open one?',
-    a: 'A trade account is for letting and estate agents who outsource jobs to us. It gives you trade prices, one monthly invoice and bulk booking across your properties. Fill in the trade account form with your agency, the number of properties and branches, and the services you want. We get in touch to set the account up.',
+    a: 'A trade account is for letting and estate agents who outsource jobs to us. It gives you one monthly invoice and bulk booking across your properties. Fill in the trade account form with your agency, the number of properties and branches, and the services you want. We get in touch to set the account up.',
   },
   {
-    q: 'What is the trade price, and how am I invoiced?',
-    a: `Choose the letting agent view on the services and prices page to see trade prices, which are ${discountPercent}% below the landlord price on every service with a set price, and your trade rate is confirmed when your account is set up. Trade accounts get one invoice a month for the jobs done across your portfolio, instead of paying job by job. Nothing is charged online.`,
+    q: 'What do agents pay, and how am I invoiced?',
+    a: 'Agents pay the prices shown on the services and prices page. Trade accounts get one invoice a month for the jobs done across your portfolio, instead of paying job by job. Nothing is charged online.',
   },
   {
     q: 'Can I book many properties or jobs in one request?',

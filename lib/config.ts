@@ -14,13 +14,6 @@ export const SITE_URL = (
 
 export const SITE_TAGLINE = 'Every landlord service, at a price you can see before you ask'
 
-/**
- * TRADE_DISCOUNT: PLACEHOLDER. Share of the landlord price taken off for agents
- * on a trade account (0.10 = 10% off). Change this one number and every trade
- * price on the site updates.
- */
-export const TRADE_DISCOUNT = 0.1
-
 /** Single contact phone number. Leave empty to hide all phone UI. */
 export const CONTACT_PHONE: string = ''
 

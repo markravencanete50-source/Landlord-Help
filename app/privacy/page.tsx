@@ -45,7 +45,7 @@ export default function PrivacyPage() {
           </p>
           <h2>Cookies</h2>
           <p>
-            This site stores one small preference in your browser (whether you view landlord or agent prices). It does
+            This site stores one small preference in your browser (whether you are a landlord or a letting agent). It does
             not use advertising cookies.
           </p>
         </div>

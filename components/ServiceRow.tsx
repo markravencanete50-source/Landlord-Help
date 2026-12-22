@@ -1,7 +1,6 @@
 import Link from 'next/link'
-import { servicePath } from '@/lib/services'
+import { headlinePrice, servicePath } from '@/lib/services'
 import type { Service } from '@/lib/services'
-import { ServicePrice } from './ServicePrice'
 
 /** One line of the price list: name and summary, price, and a book link. */
 export function ServiceRow({ service: s, level = 3 }: { service: Service; level?: 2 | 3 }) {
@@ -14,9 +13,7 @@ export function ServiceRow({ service: s, level = 3 }: { service: Service; level?
         </Heading>
         <p className="prow__tag">{s.tagline}</p>
       </div>
-      <p className="prow__price">
-        <ServicePrice service={s} />
-      </p>
+      <p className="prow__price">{headlinePrice(s)}</p>
       <Link href={`/quote?services=${s.id}`} className="btn btn--outline prow__cta" aria-label={`${s.price === null ? 'Get a quote for' : 'Book'} ${s.name}`}>
         {s.price === null ? 'Quote' : 'Book'}
       </Link>

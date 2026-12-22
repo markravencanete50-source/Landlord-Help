@@ -39,7 +39,7 @@ export function QuoteBox() {
           />
         </div>
         <button type="submit" className="btn">
-          <Aud agent="Get a trade quote" landlord="Get a quote" />
+          Get a quote
         </button>
       </div>
     </form>

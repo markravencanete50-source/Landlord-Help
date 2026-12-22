@@ -8,18 +8,14 @@ import { getService, headlinePrice, servicePath } from '@/lib/services'
 import { breadcrumbLd, pageMeta } from '@/lib/seo'
 
 export const metadata = pageMeta({
-  title: 'Outsourced Landlord Services for Letting Agents | Trade Pricing | Landlord Help',
+  title: 'Outsourced Landlord Services for Letting Agents | Trade Accounts | Landlord Help',
   description:
-    'Outsource inventories, safety certificates, referencing and more. Trade pricing, one monthly invoice, branded reports and bulk booking for letting and estate agents.',
+    'Outsource inventories, safety certificates, referencing and more. Fixed prices, one monthly invoice, branded reports and bulk booking for letting and estate agents.',
   path: '/for-agents',
   absolute: true,
 })
 
 const BENEFITS = [
-  {
-    t: 'Trade pricing on every service',
-    d: `A lower price than the landlord rate on every service we sell. Popular trade prices are listed below. Your trade rate is confirmed when your account is set up.`,
-  },
   {
     t: 'One invoice a month',
     d: 'Monthly invoicing for jobs done across your portfolio, instead of paying job by job.',
@@ -89,7 +85,7 @@ export default function ForAgentsPage() {
           { label: 'Open a trade account', href: '/trade-account' },
           { label: 'Get a quote', href: '/quote?audience=agent', variant: 'ghost' },
         ]}
-        float={{ label: 'Trade pricing', value: 'Every service', sub: 'One invoice a month' }}
+        float={{ label: 'Trade account', value: 'One invoice', sub: 'Every month, for every job' }}
       />
 
       <section className="sec sec--navy on-dark" aria-labelledby="ben-title">
@@ -114,19 +110,18 @@ export default function ForAgentsPage() {
         <div className="wrap">
           <div className="sec-head" data-reveal="">
             <h2 id="rate-title" className="sec-title">
-              Trade prices
+              What agents book most
             </h2>
             <p className="sec-sub">
-              The jobs agents send us most. Prices marked &ldquo;from&rdquo; depend on the property.
+              Prices marked &ldquo;from&rdquo; depend on the property.
             </p>
           </div>
           <table className="rates">
-            <caption className="sr-only">Trade and landlord prices for popular services</caption>
+            <caption className="sr-only">Prices for popular services</caption>
             <thead>
               <tr>
                 <th scope="col">Service</th>
-                <th scope="col">Trade</th>
-                <th scope="col">Landlord</th>
+                <th scope="col">Price</th>
               </tr>
             </thead>
             <tbody>
@@ -137,7 +132,6 @@ export default function ForAgentsPage() {
                       <th scope="row">
                         <Link href={servicePath(s)}>{s.short}</Link>
                       </th>
-                      <td>{headlinePrice(s, 'agent')}</td>
                       <td>{headlinePrice(s)}</td>
                     </tr>
                   ),
@@ -145,7 +139,7 @@ export default function ForAgentsPage() {
             </tbody>
           </table>
           <AudienceLink to="agent" href="/services" className="btn btn--outline">
-            See every trade price
+            See all services and prices
           </AudienceLink>
         </div>
       </section>

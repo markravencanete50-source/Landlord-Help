@@ -1,8 +1,7 @@
 import { lineText } from '@/lib/pricing'
 import type { PriceLine } from '@/lib/pricing'
-import { Aud } from './Aud'
 
-/** Price breakdown for one service, at the visitor's landlord or trade rate. */
+/** Price breakdown for one service. */
 export function ServicePriceTable({ lines }: { lines: PriceLine[] }) {
   return (
     <table className="ptable">
@@ -11,7 +10,7 @@ export function ServicePriceTable({ lines }: { lines: PriceLine[] }) {
         {lines.map((l) => (
           <tr key={l.label}>
             <th scope="row">{l.label}</th>
-            <td>{l.amount === undefined ? lineText(l, 'landlord') : <Aud landlord={lineText(l, 'landlord')} agent={lineText(l, 'agent')} />}</td>
+            <td>{lineText(l)}</td>
           </tr>
         ))}
       </tbody>

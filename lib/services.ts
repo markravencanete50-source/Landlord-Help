@@ -1,14 +1,14 @@
 // Service catalogue for Landlord Help.
 // Content adapted from the House of Lettings service catalogue and rewritten for
 // two audiences: letting/estate agents who outsource jobs, and private landlords.
-// Prices are the current landlord prices. Trade prices are derived from
-// TRADE_DISCOUNT in lib/config.ts.
+// Prices are the House of Lettings standard prices (lib/additionalServices.ts in that repo), not the
+// reduced office prices from its /api/service-pricing. Landlords and agents see the same prices.
 //
 // LEGAL COPY: statements about the law are for England unless stated. They must be
 // reviewed by the owner before launch (see README, "Before launch").
 
 import type { PriceLine } from './pricing'
-import { formatGBP, tradePrice } from './pricing'
+import { formatGBP } from './pricing'
 
 export type Faq = { q: string; a: string }
 
@@ -21,7 +21,7 @@ export type Service = {
   /** Short name for lists and chips. */
   short: string
   tagline: string
-  /** Headline landlord price in GBP. null = quote on request. */
+  /** Headline price in GBP. null = quote on request. */
   price: number | null
   /** True when the headline price is a "from" price. */
   from?: boolean
@@ -97,7 +97,7 @@ export const SERVICES: Service[] = [
     name: 'Inventory and Handover (Check-In)',
     short: 'Inventory and handover',
     tagline: 'A photographed condition report plus an in-person tenant handover.',
-    price: 115,
+    price: 120,
     from: true,
     titleName: 'Inventory and Handover Check-In',
     popular: true,
@@ -118,7 +118,7 @@ export const SERVICES: Service[] = [
     ],
     pricing: [
       { label: 'Inventory only', amount: 85, mode: 'from' },
-      { label: 'Inventory and handover (check-in)', amount: 115, mode: 'from' },
+      { label: 'Inventory and handover (check-in)', amount: 120, mode: 'from' },
       { label: 'Furnished property', amount: 15, mode: 'add' },
       { label: 'Each bedroom beyond the first', amount: 15, mode: 'add' },
       { label: 'Handover booked on a different day', amount: 65, mode: 'add' },
@@ -151,7 +151,7 @@ export const SERVICES: Service[] = [
     name: 'Check-Out Report',
     short: 'Check-out report',
     tagline: 'The end-of-tenancy condition report your deposit case is built on.',
-    price: 84,
+    price: 89,
     titleName: 'Check-Out Report',
     popular: true,
     whatItIs:
@@ -167,7 +167,7 @@ export const SERVICES: Service[] = [
       'Meter readings taken and a digital report issued',
     ],
     pricing: [
-      { label: 'Check-out report', amount: 84, mode: 'exact' },
+      { label: 'Check-out report', amount: 89, mode: 'exact' },
       { label: 'Each bedroom beyond the first', amount: 15, mode: 'add' },
     ],
     goodToKnow: [
@@ -197,7 +197,7 @@ export const SERVICES: Service[] = [
     name: 'Check-In and Check-Out Comparison',
     short: 'Check-in / check-out comparison',
     tagline: 'Side-by-side evidence for a deposit dispute.',
-    price: 84,
+    price: 89,
     titleName: 'Check-In and Check-Out Comparison Report',
     whatItIs:
       'If a deposit is disputed, this brings the check-in inventory, any mid-tenancy inspections and the check-out report together into one comparison. Differences are marked clearly and an evidence pack is prepared that you can submit to the deposit scheme.',
@@ -211,7 +211,7 @@ export const SERVICES: Service[] = [
       'Differences clearly marked with supporting photographs',
       'An evidence pack prepared for the deposit scheme',
     ],
-    pricing: [{ label: 'Comparison report', amount: 84, mode: 'exact' }],
+    pricing: [{ label: 'Comparison report', amount: 89, mode: 'exact' }],
     goodToKnow: [
       'Most useful where there is a disagreement over deposit deductions at the end of a tenancy.',
       'Strongest when an independent inventory, handover and check-out were all carried out.',
@@ -234,7 +234,7 @@ export const SERVICES: Service[] = [
     name: 'Mid-Tenancy Inspection',
     short: 'Mid-tenancy inspection',
     tagline: 'Catch small problems before they become expensive ones.',
-    price: 84,
+    price: 89,
     titleName: 'Mid-Tenancy Inspection',
     whatItIs:
       'A mid-tenancy inspection is an in-person check on the property partway through a tenancy. It catches small problems early, such as a minor leak or poor upkeep, before they turn into expensive ones, and avoids surprises at check-out.',
@@ -247,7 +247,7 @@ export const SERVICES: Service[] = [
       'A written report with photographs',
       'Helps minimise deposit disputes at the end of the tenancy',
     ],
-    pricing: [{ label: 'Per inspection', amount: 84, mode: 'exact' }],
+    pricing: [{ label: 'Per inspection', amount: 89, mode: 'exact' }],
     goodToKnow: [
       'The final price depends on the size and location of the property.',
       'Tenants must be given reasonable notice of an inspection, normally at least 24 hours in writing, and access is by agreement.',
@@ -270,7 +270,7 @@ export const SERVICES: Service[] = [
     name: 'Virtual Mid-Tenancy Inspection',
     short: 'Virtual inspection',
     tagline: 'A tenant-led inspection through our online portal.',
-    price: 34,
+    price: 39,
     titleName: 'Virtual Mid-Tenancy Inspection',
     whatItIs:
       'A lower-cost, remote alternative to a visit. The tenant photographs the property and uploads the pictures through our online portal, and we review the condition and flag anything that needs attention. No appointment is needed.',
@@ -283,7 +283,7 @@ export const SERVICES: Service[] = [
       'Photographs uploaded by the tenant and reviewed by our team',
       'A short report flagging anything that needs attention',
     ],
-    pricing: [{ label: 'Per virtual inspection', amount: 34, mode: 'exact' }],
+    pricing: [{ label: 'Per virtual inspection', amount: 39, mode: 'exact' }],
     goodToKnow: [
       'Ideal between full inspections, or for lower-risk tenancies.',
       'It relies on the tenant taking the photographs, so it is not a substitute for a visit where you have concerns.',
@@ -352,7 +352,7 @@ export const SERVICES: Service[] = [
     name: 'Professional Photography and Floor Plan',
     short: 'Photography and floor plan',
     tagline: 'Stand-out listing photography with a floor plan included.',
-    price: 70,
+    price: 75,
     from: true,
     titleName: 'Property Photography and Floor Plans',
     popular: true,
@@ -366,7 +366,7 @@ export const SERVICES: Service[] = [
       'Professional-quality photographs with post-processing',
       'A floor plan to help tenants understand the layout',
     ],
-    pricing: [{ label: 'Starting price', amount: 70, mode: 'from' }],
+    pricing: [{ label: 'Starting price', amount: 75, mode: 'from' }],
     goodToKnow: ['The final price depends on the size and location of the property.'],
     faqs: [
       {
@@ -386,7 +386,7 @@ export const SERVICES: Service[] = [
     name: 'Video Tour',
     short: 'Video tour',
     tagline: 'A filmed, professionally edited walk-through of the property.',
-    price: 70,
+    price: 75,
     titleName: 'Property Video Tour',
     whatItIs:
       'A video tour lets prospective tenants experience the flow of a property before they visit, cutting down wasted viewings and attracting more serious enquiries. We film and edit a walk-through you can add to the listing.',
@@ -398,7 +398,7 @@ export const SERVICES: Service[] = [
       'A filmed walk-through of the property',
       'Professional editing, ready to add to your listing',
     ],
-    pricing: [{ label: 'Filmed and edited video tour', amount: 70, mode: 'exact' }],
+    pricing: [{ label: 'Filmed and edited video tour', amount: 75, mode: 'exact' }],
     goodToKnow: ['Often booked alongside professional photography for a complete marketing set.'],
     faqs: [
       {
@@ -418,7 +418,7 @@ export const SERVICES: Service[] = [
     name: 'Accompanied Viewings Service',
     short: 'Accompanied viewings',
     tagline: 'We show prospective tenants around when you cannot be there.',
-    price: 40,
+    price: 45,
     from: true,
     titleName: 'Accompanied Viewings',
     whatItIs:
@@ -428,7 +428,7 @@ export const SERVICES: Service[] = [
     forLandlords:
       'Show the property to tenants without taking time off or travelling, if you live away or have a busy schedule.',
     included: ['Viewings conducted on your behalf when you cannot attend'],
-    pricing: [{ label: 'Starting price', amount: 40, mode: 'from' }],
+    pricing: [{ label: 'Starting price', amount: 45, mode: 'from' }],
     goodToKnow: ['The final price depends on the property, location and number of viewings.'],
     faqs: [
       {
@@ -502,7 +502,7 @@ export const SERVICES: Service[] = [
     name: 'Gas Safety Certificate (CP12)',
     short: 'Gas safety (CP12)',
     tagline: 'Annual legal gas check by a Gas Safe registered engineer.',
-    price: 65,
+    price: 70,
     from: true,
     titleName: 'Gas Safety Certificate (CP12)',
     popular: true,
@@ -519,7 +519,7 @@ export const SERVICES: Service[] = [
       'Lead times from 2 working days (subject to availability)',
     ],
     pricing: [
-      { label: 'Base price (covers the boiler)', amount: 65, mode: 'from' },
+      { label: 'Base price (covers the boiler)', amount: 70, mode: 'from' },
       { label: 'Each additional gas appliance', amount: 13, mode: 'add' },
       { label: 'Add a full boiler service', amount: 50, mode: 'add' },
     ],
@@ -555,7 +555,7 @@ export const SERVICES: Service[] = [
     name: 'Energy Performance Certificate (EPC)',
     short: 'EPC',
     tagline: 'The energy rating you need before marketing a property.',
-    price: 60,
+    price: 65,
     from: true,
     titleName: 'Energy Performance Certificate (EPC)',
     popular: true,
@@ -572,7 +572,7 @@ export const SERVICES: Service[] = [
       'Refund if no assessor is available on your chosen date',
     ],
     pricing: [
-      { label: 'Base price (up to 6 bedrooms)', amount: 60, mode: 'from' },
+      { label: 'Base price (up to 6 bedrooms)', amount: 65, mode: 'from' },
       { label: 'Each bedroom beyond 6', amount: 15, mode: 'add' },
     ],
     goodToKnow: [
@@ -603,7 +603,7 @@ export const SERVICES: Service[] = [
     name: 'Electrical Installation Condition Report (EICR)',
     short: 'EICR',
     tagline: 'The mandatory 5-year electrical safety inspection.',
-    price: 140,
+    price: 170,
     titleName: 'EICR Electrical Safety Report',
     popular: true,
     whatItIs:
@@ -620,7 +620,7 @@ export const SERVICES: Service[] = [
       'A quote for any remedial work identified',
     ],
     pricing: [
-      { label: 'Base price', amount: 140, mode: 'exact' },
+      { label: 'Base price', amount: 170, mode: 'exact' },
       { label: 'Per bedroom, added to the base', amount: 15, mode: 'add' },
       { label: 'Each circuit beyond 8', amount: 15, mode: 'add' },
       { label: 'Each additional fuse board beyond the first', amount: 55, mode: 'add' },
@@ -654,7 +654,7 @@ export const SERVICES: Service[] = [
     name: 'Portable Appliance Testing (PAT)',
     short: 'PAT testing',
     tagline: 'Safety testing for the appliances you provide with the property.',
-    price: 85,
+    price: 90,
     titleName: 'PAT Testing for Rental Properties',
     whatItIs:
       'PAT testing checks the safety of plug-in electrical appliances you provide with a property, such as kettles, microwaves, lamps and washing machines. It is not a legal requirement on its own, but it helps show the appliances you supply are safe and is commonly recommended annually, especially for furnished lets.',
@@ -670,7 +670,7 @@ export const SERVICES: Service[] = [
       'Carried out by a qualified engineer',
     ],
     pricing: [
-      { label: 'Base price (up to 10 appliances)', amount: 85, mode: 'exact' },
+      { label: 'Base price (up to 10 appliances)', amount: 90, mode: 'exact' },
       { label: 'Each appliance beyond 10', amount: 2, mode: 'add' },
     ],
     goodToKnow: [
@@ -802,7 +802,7 @@ export const SERVICES: Service[] = [
     name: 'Rent Guarantee Insurance (RGI)',
     short: 'Rent guarantee insurance',
     tagline: 'Up to 12 months of unpaid rent covered, plus legal costs.',
-    price: 270,
+    price: 275,
     unit: 'per 12 months',
     titleName: 'Rent Guarantee Insurance',
     popular: false,
@@ -817,7 +817,7 @@ export const SERVICES: Service[] = [
       'Cover for the associated legal expenses',
       'A legal helpline for the duration of the policy',
     ],
-    pricing: [{ label: '12-month policy', amount: 270, mode: 'exact' }],
+    pricing: [{ label: '12-month policy', amount: 275, mode: 'exact' }],
     goodToKnow: [
       'Only available after a tenant has passed referencing.',
       'The tenant must have UK-based income, or a UK-based guarantor, to qualify.',
@@ -903,10 +903,10 @@ export function startsAt(service: Service): boolean {
   return Boolean(service.from) || service.pricing.some((l) => l.mode === 'add')
 }
 
-/** Headline price text for a service, for example "from £58.50" or "Quote on request". */
-export function headlinePrice(service: Service, audience: 'landlord' | 'agent' = 'landlord'): string {
+/** Headline price text for a service, for example "from £70" or "Quote on request". */
+export function headlinePrice(service: Service): string {
   if (service.price === null) return service.priceText ?? 'Quote on request'
-  const v = formatGBP(audience === 'agent' ? tradePrice(service.price) : service.price)
+  const v = formatGBP(service.price)
   // Non-breaking space, so "from" never sits on a different line to the figure.
   return `${startsAt(service) ? 'from\u00a0' : ''}${v}${service.unit ? ` ${service.unit}` : ''}`
 }
