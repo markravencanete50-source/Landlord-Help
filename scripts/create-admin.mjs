@@ -1,6 +1,6 @@
 // Creates (or re-activates) an admin. The password is typed by the person running it and is never stored by this script.
 //   node --env-file=.env.local scripts/create-admin.mjs name@example.com "Full Name"
-import { createInterface } from 'node:readline/promises'
+import { askHidden } from './ask-hidden.mjs'
 import { cert, initializeApp } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
 
@@ -13,13 +13,7 @@ if (!emailArg || !name || !projectId || !apiKey) {
 const email = emailArg.trim().toLowerCase()
 let password = process.env.ADMIN_PASSWORD
 if (!password) {
-  const rl = createInterface({ input: process.stdin, output: process.stdout })
-  const asked = rl.question('Password for this admin (at least 12 characters, hidden as you type): ')
-  // Keep the typed characters off the screen.
-  rl._writeToOutput = () => {}
-  password = await asked
-  console.log()
-  rl.close()
+  password = await askHidden('Password for this admin (at least 12 characters, hidden as you type): ')
 }
 if (password.length < 12) {
   console.error('Use at least 12 characters.')
