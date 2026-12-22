@@ -327,7 +327,7 @@ export const SERVICES: Service[] = [
     goodToKnow: [
       'A one-time fee: there is no monthly charge for the advert.',
       'Add Professional Photography and Floor Plan or a Video Tour to make the advert stand out.',
-      'A valid EPC must be in place before you advertise a property to let.',
+      'An EPC must be ordered before you advertise a property to let.',
       'Advertise the rent you will accept. Under the Renters\' Rights Act, inviting or accepting offers above the advertised rent is not permitted.',
     ],
     faqs: [
@@ -337,7 +337,7 @@ export const SERVICES: Service[] = [
       },
       {
         q: 'Do I need an EPC before I advertise?',
-        a: 'Yes. A property cannot legally be marketed for let without a valid Energy Performance Certificate. We can arrange one for you.',
+        a: 'Yes. You must order an Energy Performance Certificate before the property is marketed. We can arrange one for you.',
       },
       {
         q: 'Who answers enquiries?',
@@ -560,7 +560,7 @@ export const SERVICES: Service[] = [
     titleName: 'Energy Performance Certificate (EPC)',
     popular: true,
     whatItIs:
-      'An EPC rates how energy efficient a property is, from A (best) to G (worst). A valid EPC is needed before a property is marketed for let, and in England and Wales a new let currently needs a rating of E or above unless a registered exemption applies. An accredited assessor visits, measures the property and produces the certificate.',
+      'An EPC rates how energy efficient a property is, from A (best) to G (worst). An EPC must be ordered before a property is marketed for let, and in England and Wales a new let currently needs a rating of E or above unless a registered exemption applies. An accredited assessor visits, measures the property and produces the certificate.',
     forAgents:
       'No listing goes live without a valid EPC. Add us to your onboarding and the certificate is ready when the photographs are.',
     forLandlords:
@@ -577,7 +577,7 @@ export const SERVICES: Service[] = [
     ],
     goodToKnow: [
       'An EPC lasts 10 years, so it rarely needs renewing during a tenancy.',
-      'A property cannot be legally advertised to let without a valid EPC in place.',
+      'You must have ordered an EPC before the property is marketed.',
       'The minimum standard can change. Check current government guidance before planning energy upgrades.',
       'Scotland and Northern Ireland have their own rules.',
     ],
@@ -611,7 +611,7 @@ export const SERVICES: Service[] = [
     forAgents:
       'Five-yearly EICRs are easy to miss across a large portfolio. Book them by property and keep reports in one place.',
     forLandlords:
-      'A landlord who does not meet the duty can face a civil penalty from the local authority. An EICR also supports your position with insurers.',
+      'A landlord who does not meet the duty can face a penalty of up to £40,000 from the local authority. An EICR also supports your position with insurers.',
     included: [
       'Full inspection by a qualified electrical engineer',
       'Testing of fuses and circuit breakers (RCDs and RCBOs)',
@@ -628,7 +628,7 @@ export const SERVICES: Service[] = [
     goodToKnow: [
       'The report lasts up to 5 years, or less if the inspector recommends a shorter interval.',
       'In England, a copy must go to existing tenants within 28 days, to new tenants before they move in, and to the local authority within 7 days if asked.',
-      'If the report finds urgent faults, remedial work must be completed within 28 days or sooner if the report says so.',
+      'If the report is unsatisfactory, remedial work must be completed within 28 days, or sooner if the report says so.',
       'Rules in Wales, Scotland and Northern Ireland differ.',
       'Bookings are Monday to Friday.',
     ],
@@ -657,7 +657,7 @@ export const SERVICES: Service[] = [
     price: 90,
     titleName: 'PAT Testing for Rental Properties',
     whatItIs:
-      'PAT testing checks the safety of plug-in electrical appliances you provide with a property, such as kettles, microwaves, lamps and washing machines. It is not a legal requirement on its own, but it helps show the appliances you supply are safe and is commonly recommended annually, especially for furnished lets.',
+      'PAT testing checks the safety of plug-in electrical appliances you provide with a property, such as kettles, microwaves, lamps and washing machines. It is not a legal requirement on its own, but it helps show the appliances you supply are safe, and many landlords have it done yearly in furnished lets.',
     forAgents:
       'Often booked at the same visit as the EICR on furnished properties. Offer it as an add-on to landlords who supply appliances.',
     forLandlords:
@@ -674,7 +674,7 @@ export const SERVICES: Service[] = [
       { label: 'Each appliance beyond 10', amount: 2, mode: 'add' },
     ],
     goodToKnow: [
-      'Recommended annually, and often booked at the same time as the EICR.',
+      'There is no fixed legal interval. It is often booked at the same time as the EICR.',
       'Available with 5 days\' notice. Bookings are Monday to Friday.',
     ],
     faqs: [
@@ -713,8 +713,8 @@ export const SERVICES: Service[] = [
     pricing: [{ label: 'One-time fee per tenancy', amount: 199, mode: 'exact' }],
     goodToKnow: [
       'A one-time fee per tenancy: there is no monthly charge.',
-      'Tenancy rules in England have changed under the Renters\' Rights Act. Tell us the property location so the agreement fits the rules that apply.',
-      'Landlords must also give tenants documents such as the How to Rent guide, the EPC and gas safety record.',
+      'Tenancy rules in England changed on 1 May 2026 under the Renters\' Rights Act. Tell us the property location so the agreement fits the rules that apply.',
+      'Since 1 May 2026, new tenants in England must be given specific written information before the tenancy is agreed.',
     ],
     faqs: [
       {
@@ -746,7 +746,7 @@ export const SERVICES: Service[] = [
     included: ['Help serving an eviction notice to end a tenancy (England)'],
     pricing: [{ label: 'Serving the notice', text: 'Quote on request' }],
     goodToKnow: [
-      'In England the Renters\' Rights Act has changed how possession works, including the end of Section 21 no-fault notices, so most notices now rely on the grounds in Section 8.',
+      'In England the Renters\' Rights Act has changed how possession works, including the end of Section 21 no-fault notices, so notices now rely on the grounds in Section 8.',
       'Any court action or legal representation is arranged through our legal services and charged separately.',
       'This page is general information, not legal advice.',
     ],

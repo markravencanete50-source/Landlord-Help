@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { PageHero } from '@/components/PageHero'
 import { FaqList } from '@/components/FaqList'
+import { Sources } from '@/components/Sources'
+import { REVIEWED_ON } from '@/lib/service-depth'
 import { JsonLd } from '@/components/JsonLd'
 import { CtaBand } from '@/components/ServiceCta'
 import { GUIDES, getGuide } from '@/lib/guides'
@@ -28,13 +30,15 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
   const { slug } = await params
   const g = getGuide(slug)
   if (!g) notFound()
-  const service = getService(g.serviceId)
+  const services = g.serviceIds.map((id) => getService(id)).filter((x): x is NonNullable<typeof x> => Boolean(x))
+  const quoteHref = `/quote?services=${g.serviceIds.join(',')}`
   const path = `/guides/${g.slug}`
   const article = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: g.title,
     description: g.description,
+    dateModified: REVIEWED_ON.iso,
     mainEntityOfPage: absoluteUrl(path),
     publisher: { '@type': 'Organization', name: SITE_NAME },
   }
@@ -49,9 +53,8 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
       <section className="sec sec--tight">
         <div className="wrap with-aside">
           <article className="prose">
-            <p className="review-note">
-              General information for England unless stated, not legal advice. Rules change, so check GOV.UK for the
-              current position.
+            <p className="updated">
+              Last checked <time dateTime={REVIEWED_ON.iso}>{REVIEWED_ON.text}</time>
             </p>
             {g.body.map((b, i) => {
               if (b.type === 'h2') return <h2 key={i}>{b.text}</h2>
@@ -63,35 +66,48 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
                     ))}
                   </ul>
                 )
+              if (b.type === 'table')
+                return (
+                  <div key={i} className="gtable">
+                    <table>
+                      <thead>
+                        <tr>
+                          {b.head.map((h) => (
+                            <th key={h} scope="col">
+                              {h}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {b.rows.map((r) => (
+                          <tr key={r[0]}>
+                            {r.map((c, n) => (n === 0 ? <th key={n} scope="row">{c}</th> : <td key={n}>{c}</td>))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )
               return <p key={i}>{b.text}</p>
             })}
+            <Sources sources={g.sources} />
           </article>
-          {service && (
-            <aside className="pricebox" aria-label="Related service">
-              <div>
-                <span className="lbl">Book this service</span>
-                <span className="mid">
-                  {service.name}
-                </span>
-              </div>
-              <div>
-                <span className="lbl">
-                  Price
-                </span>
-                <span className="big">
-                  {headlinePrice(service)}
-                </span>
-              </div>
-              <div className="btn-row">
-                <Link href={`/quote?services=${service.id}`} className="btn">
-                  Book this service
-                </Link>
-                <Link href={servicePath(service)} className="btn btn--ghost">
-                  See details
-                </Link>
-              </div>
-            </aside>
-          )}
+          <aside className="pricebox" aria-label="Services for this guide">
+            <span className="lbl">{services.length > 1 ? 'Services that help' : 'Book this service'}</span>
+            <ul className="pricebox__list">
+              {services.map((x) => (
+                <li key={x.id}>
+                  <Link href={servicePath(x)}>{x.short}</Link>
+                  <span>{headlinePrice(x)}</span>
+                </li>
+              ))}
+            </ul>
+            <Link href={quoteHref} className="btn">
+              Get a quote
+            </Link>
+            <p className="pricebox__note">Nothing is charged online. We confirm the price and date first.</p>
+          </aside>
         </div>
       </section>
       <section className="sec sec--light" aria-labelledby="gfaq">
@@ -105,7 +121,7 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
       <CtaBand
         title="Need it done?"
         text="Our team arranges the engineers and assessors. Send a request and we confirm the price and date."
-        primary={{ href: `/quote?services=${g.serviceId}`, label: 'Get a quote' }}
+        primary={{ href: quoteHref, label: 'Get a quote' }}
         secondary={{ href: '/guides', label: 'More guides' }}
       />
       <JsonLd data={article} />

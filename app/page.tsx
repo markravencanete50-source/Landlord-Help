@@ -7,6 +7,7 @@ import { CtaBand } from '@/components/ServiceCta'
 import { Aud, AudBlock } from '@/components/Aud'
 import { AGENT_FAQS, LANDLORD_FAQS, allFaqs } from '@/lib/faqs'
 import { CATEGORIES, SERVICES, getService, headlinePrice, servicePath, servicesIn } from '@/lib/services'
+import { GUIDES } from '@/lib/guides'
 import { formatGBP } from '@/lib/pricing'
 import { pageMeta, faqLd } from '@/lib/seo'
 import { DELIVERED_BY } from '@/lib/config'
@@ -183,6 +184,30 @@ export default function Home() {
               </Link>
             </div>
           </AudBlock>
+        </div>
+      </section>
+
+      <section className="sec sec--navy on-dark" aria-labelledby="changes-title">
+        <div className="wrap changes">
+          <div>
+            <h2 id="changes-title" className="sec-title">
+              The rules changed in 2026. Are you ready?
+            </h2>
+            <p className="sec-sub">
+              Landlords in England now have to register each property, give tenants new written information, and prove a legal
+              reason to end a tenancy. The certificates and reports we arrange are the evidence you will be asked for.
+            </p>
+          </div>
+          <ul>
+            {GUIDES.slice(0, 3).map((g) => (
+              <li key={g.slug}>
+                <Link href={`/guides/${g.slug}`}>
+                  <strong>{g.title}</strong>
+                  <span>{g.summary}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

@@ -29,7 +29,8 @@ The three forms (`/quote`, `/trade-account`, `/contact`) POST to `app/api/*`. Th
 
 - `lib/services.ts`: the 19 services in 6 categories (copy, pricing lines, FAQs). Adapted from the House of Lettings catalogue (`lib/additionalServices.ts`, `lib/serviceCart.ts`) with its standard prices (not the reduced office prices).
 - `lib/config.ts`: `CONTACT_PHONE` and `CONTACT_EMAIL` (empty = hidden), site name/URL.
-- `lib/guides.ts`: the three guides.
+- `lib/service-depth.ts`: in-depth content per service and category, official source links and `REVIEWED_ON` (update it whenever the facts are rechecked).
+- `lib/guides.ts`: the six guides.
 - `lib/validation.ts`: validation shared by browser and server.
 - `app/`: routes. `components/`: UI.
 - Reviews: a commented placeholder on the home page. Add real reviews only.

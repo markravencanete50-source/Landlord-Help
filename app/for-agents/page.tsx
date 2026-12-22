@@ -34,24 +34,33 @@ const BENEFITS = [
   },
 ]
 
+const FLOW = [
+  { t: 'You send the job', d: 'One property or up to 10 in a request, with the services needed, your reference and any deadline.' },
+  { t: 'We confirm price and date', d: 'You get the exact price for each property before anything is booked.' },
+  { t: 'Access is arranged', d: 'Using the tenant contact or key details you give us, with proper notice to anyone living there.' },
+  { t: 'The visit takes place', d: 'By a Gas Safe engineer, electrician, accredited assessor or clerk, depending on the job.' },
+  { t: 'You receive the documents', d: 'Certificates and reports come back digitally, ready to send on and file.' },
+  { t: 'Problems are flagged', d: 'If a certificate is unsatisfactory you hear what is wrong and what has to happen next, with the legal deadline.' },
+]
+
 const RATES = ['inventory-handover', 'check-out', 'mid-tenancy-inspection', 'gas-safety', 'eicr', 'epc', 'referencing-service', 'photos-floorplans']
 
 const RRA = [
   {
     t: 'Tenancy templates',
-    d: 'Check your agreements and processes reflect periodic assured tenancies, since fixed terms no longer work as before.',
+    d: 'New tenancies are rolling, and tenants must get the required written information before they agree. Missing it can mean a penalty of up to £7,000.',
   },
   {
     t: 'Possession',
-    d: 'Section 21 no-fault notices have ended in England, so possession relies on Section 8 grounds and good evidence: rent records, inspection reports and condition reports.',
+    d: 'Section 21 no-fault notices have ended in England, so possession relies on Section 8 grounds and Form 3A, backed by rent records, inspection reports and condition reports.',
   },
   {
     t: 'Rent increases',
-    d: 'Increases follow the statutory process, once a year, with proper notice. Rent review clauses in agreements do not replace it.',
+    d: 'Increases follow the section 13 process: once a year, with at least two months’ notice. Rent review clauses no longer work.',
   },
   {
     t: 'Advertising and offers',
-    d: 'Advertise a clear asking rent and do not invite or accept offers above it. Limit rent in advance to what the law allows.',
+    d: 'Advertise a clear asking rent and do not invite or accept offers above it. Never take rent before the agreement is signed, and no more than one month before the tenancy starts.',
   },
   {
     t: 'Fair treatment',
@@ -67,7 +76,7 @@ const RRA = [
   },
   {
     t: 'New registers and redress',
-    d: 'Check GOV.UK for the dates landlords and agents must join the new property database and landlord ombudsman.',
+    d: 'The landlord register opened on 15 December 2026 and is rolling out by region. Landlords must start and pay for each registration themselves, so tell your clients early. The landlord ombudsman is expected in 2028.',
   },
 ]
 
@@ -103,6 +112,25 @@ export default function ForAgentsPage() {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      <section className="sec" aria-labelledby="flow-title">
+        <div className="wrap">
+          <div className="sec-head">
+            <h2 id="flow-title" className="sec-title">
+              From instruction to report
+            </h2>
+            <p className="sec-sub">What happens after you send us a job, so you know what to tell your landlord and tenant.</p>
+          </div>
+          <ol className="stepper stepper--wide">
+            {FLOW.map((f) => (
+              <li key={f.t}>
+                <h3>{f.t}</h3>
+                <p>{f.d}</p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 

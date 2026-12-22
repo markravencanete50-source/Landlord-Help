@@ -6,11 +6,37 @@ import { FaqList } from '@/components/FaqList'
 import { JsonLd } from '@/components/JsonLd'
 import { ServicePriceTable } from '@/components/ServicePriceTable'
 import { ServiceRow } from '@/components/ServiceRow'
-import { Aud } from '@/components/Aud'
+import { Sources } from '@/components/Sources'
 import { SERVICES, getCategory, getService, headlinePrice, serviceTitle, servicePath, startsAt } from '@/lib/services'
 import { absoluteUrl, SITE_NAME } from '@/lib/config'
 import { breadcrumbLd, faqLd, pageMeta } from '@/lib/seo'
 import { formatGBP } from '@/lib/pricing'
+import { depthFor } from '@/lib/service-depth'
+import type { Point } from '@/lib/service-depth'
+
+const TOC = [
+  ['what', 'What it is'],
+  ['why', 'Why it matters'],
+  ['process', 'How it works'],
+  ['prepare', 'How to prepare'],
+  ['result', 'What happens next'],
+  ['cost', 'What it costs'],
+  ['who', 'Landlords and agents'],
+  ['questions', 'Questions'],
+]
+
+function Points({ items }: { items: Point[] }) {
+  return (
+    <dl className="points">
+      {items.map((p) => (
+        <div key={p.t}>
+          <dt>{p.t}</dt>
+          <dd>{p.d}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
 
 type Params = { category: string; service: string }
 
@@ -44,6 +70,9 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
 
   const path = servicePath(s)
   const quoteHref = `/quote?services=${s.id}`
+  const d = depthFor(s.id)
+  if (!d) notFound()
+  const faqs = [...s.faqs, ...d.faqs]
   const bookLabel = s.price === null ? 'Get a quote' : 'Book this service'
   const related = s.related.map((id) => getService(id)).filter((r): r is NonNullable<typeof r> => Boolean(r))
 
@@ -95,46 +124,115 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
         }
       />
 
-      <section className="sec sec--tight" aria-labelledby="what-title">
-        <div className="wrap svc">
-          <div className="svc__main">
-            <h2 id="what-title">What it is</h2>
+      <section className="facts-band" aria-label="At a glance">
+        <dl className="wrap">
+          {d.facts.map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <div className="wrap doc">
+        <aside className="doc__side">
+          <nav aria-label="On this page">
+            <p>On this page</p>
+            <ul>
+              {TOC.map(([id, label]) => (
+                <li key={id}>
+                  <a href={`#${id}`}>{label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <Link href={quoteHref} className="btn">
+            {bookLabel}
+          </Link>
+        </aside>
+
+        <div className="doc__main">
+          <section id="what" aria-labelledby="what-t">
+            <h2 id="what-t">What it is</h2>
             <p>{s.whatItIs}</p>
-            <p>
-              <Aud landlord={s.forLandlords} agent={s.forAgents} />
-            </p>
-            <h2>What&rsquo;s included</h2>
+            <h3>What&rsquo;s included</h3>
             <ul className="checks">
               {s.included.map((i) => (
                 <li key={i}>{i}</li>
               ))}
             </ul>
-          </div>
-          <div className="svc__side">
-            <h2>Price breakdown</h2>
+          </section>
+
+          <section id="why" aria-labelledby="why-t">
+            <h2 id="why-t">Why it matters</h2>
+            {d.why.intro.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+            <Points items={d.why.points} />
+          </section>
+
+          <section id="process" aria-labelledby="process-t">
+            <h2 id="process-t">How it works, step by step</h2>
+            <ol className="stepper">
+              {d.process.map((p) => (
+                <li key={p.t}>
+                  <h3>{p.t}</h3>
+                  <p>{p.d}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section id="prepare" aria-labelledby="prepare-t">
+            <h2 id="prepare-t">How to prepare</h2>
+            <ul className="bullets">
+              {d.prepare.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+          </section>
+
+          <section id="result" aria-labelledby="result-t">
+            <h2 id="result-t">{d.result.title}</h2>
+            <p>{d.result.intro}</p>
+            <Points items={d.result.points} />
+          </section>
+
+          <section id="cost" aria-labelledby="cost-t">
+            <h2 id="cost-t">What it costs</h2>
             <ServicePriceTable lines={s.pricing} />
             {s.price !== null && <p className="svc__note">Prices include VAT where it applies.</p>}
-            <h2>Good to know</h2>
+            <h3>Good to know</h3>
             <ul className="bullets">
               {s.goodToKnow.map((g) => (
                 <li key={g}>{g}</li>
               ))}
             </ul>
-          </div>
-        </div>
-      </section>
+          </section>
 
-      <section className="sec sec--light sec--tight" aria-labelledby="faq-title">
-        <div className="wrap faq-layout">
-          <h2 id="faq-title" className="sec-title sec-title--sm">
-            Common questions
-          </h2>
-          <FaqList faqs={s.faqs} />
+          <section id="who" aria-labelledby="who-t">
+            <h2 id="who-t">For landlords and letting agents</h2>
+            <h3>If you are a landlord</h3>
+            <p>{s.forLandlords}</p>
+            <h3>If you are a letting or estate agent</h3>
+            <p>
+              {s.forAgents} You can send up to 10 properties in one request, or{' '}
+              <Link href="/trade-account">open a trade account</Link> for one monthly invoice.
+            </p>
+          </section>
+
+          <section id="questions" aria-labelledby="questions-t">
+            <h2 id="questions-t">Common questions</h2>
+            <FaqList faqs={faqs} />
+          </section>
+
+          <Sources sources={d.sources} />
         </div>
-      </section>
+      </div>
 
       {related.length > 0 && (
-        <section className="sec sec--tight" aria-labelledby="rel-title">
+        <section className="sec sec--light sec--tight" aria-labelledby="rel-title">
           <div className="wrap">
             <h2 id="rel-title" className="sec-title sec-title--sm">
               Often booked with
@@ -169,7 +267,7 @@ export default async function ServicePage({ params }: { params: Promise<Params> 
           { name: s.short, path },
         ])}
       />
-      <JsonLd data={faqLd(s.faqs)} />
+      <JsonLd data={faqLd(faqs)} />
     </>
   )
 }

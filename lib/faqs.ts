@@ -42,7 +42,7 @@ export const LANDLORD_FAQS: Faq[] = [
   },
   {
     q: 'Which checks does the law require before I let a property?',
-    a: 'In England you need a gas safety record every 12 months for any gas appliance, an electrical safety report (EICR) at least every 5 years, and an EPC, generally with a rating of E or above for a new let. You must also protect the deposit in a government approved scheme within 30 days, give the tenant the current How to Rent guide, and check that adult tenants have the right to rent. This is general information, not legal advice. The full checklist is on our landlords page.',
+    a: 'In England you need a gas safety record every 12 months for any gas appliance, an electrical safety report (EICR) at least every 5 years, and an EPC, generally with a rating of E or above for a new let. You must also protect the deposit in a government approved scheme within 30 days, give the tenant the required written information before the tenancy is agreed, and check that adult tenants have the right to rent. This is general information, not legal advice. The full checklist is on our landlords page.',
   },
   {
     q: 'How does booking work, and when do I pay?',

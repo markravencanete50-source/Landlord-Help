@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import Link from 'next/link'
+import { CATEGORY_DEPTH } from '@/lib/service-depth'
 import { ServiceRow } from '@/components/ServiceRow'
 import { PageHero } from '@/components/PageHero'
 import { JsonLd } from '@/components/JsonLd'
 import { CtaBand } from '@/components/ServiceCta'
-import { CATEGORIES, getCategory, servicesIn } from '@/lib/services'
+import { CATEGORIES, getCategory, getService, servicePath, servicesIn } from '@/lib/services'
 import { formatGBP } from '@/lib/pricing'
 import { breadcrumbLd, pageMeta } from '@/lib/seo'
 
@@ -36,6 +38,7 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
   const c = getCategory(category)
   if (!c) notFound()
   const list = servicesIn(c.id)
+  const depth = CATEGORY_DEPTH[c.id]
   return (
     <>
       <PageHero
@@ -45,6 +48,35 @@ export default async function CategoryPage({ params }: { params: Promise<Params>
       />
       <section className="sec sec--light sec--tight" aria-label={`${c.title} services`}>
         <div className="wrap">
+          <div className="cat-intro">
+            <div>
+              {depth.intro.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+            <div>
+              <h2>Which one do you need?</h2>
+              <dl>
+                {depth.choose.map((row) => (
+                  <div key={row.need}>
+                    <dt>{row.need}</dt>
+                    <dd>
+                      {row.ids.map((id) => {
+                        const s = getService(id)
+                        return (
+                          s && (
+                            <Link key={id} href={servicePath(s)}>
+                              {s.short}
+                            </Link>
+                          )
+                        )
+                      })}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
           <p className="pstatus pstatus--top">Prices include VAT where it applies.</p>
           <ul className="plist">
             {list.map((s) => (
