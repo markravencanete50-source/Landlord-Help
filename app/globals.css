@@ -172,9 +172,7 @@ p { margin: 0 0 1em; }
 /* ---------- footer ---------- */
 .lh-ft { background: var(--night); color: #dbe4f6; overflow: clip; }
 .lh-ft__inner { position: relative; max-width: calc(var(--page) + 2 * var(--gutter)); margin: 0 auto; padding: 48px var(--gutter) 32px; display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 3fr); gap: 48px; }
-.lh-ft__word { font-family: var(--font-display); font-size: min(18vw, 250px); font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: #fff; white-space: nowrap; padding: clamp(20px, 3vw, 40px) var(--gutter) clamp(4px, 1vw, 16px); text-align: center; }
-.lh-ft__word em { font-style: normal; color: var(--sun); }
-.lh-ft__tag { margin: 22px 0 24px; font-size: 15px; line-height: 1.75; color: #b6c2d6; max-width: 380px; }
+.lh-ft__tag { margin: 0 0 24px; font-size: 15px; line-height: 1.75; color: #b6c2d6; max-width: 380px; }
 .lh-ft__by { display: flex; align-items: center; gap: 13px; margin-bottom: 22px; }
 .lh-ft__by img { width: 46px; height: 46px; object-fit: contain; flex-shrink: 0; }
 .lh-ft__by span { font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.88); line-height: 1.4; }

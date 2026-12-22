@@ -67,9 +67,6 @@ export function Footer() {
         </nav>
       </div>
 
-      <div className="lh-ft__word" aria-hidden="true">
-        Landlord <em>Help</em>
-      </div>
       <div className="lh-ft__bar">
         <span>
           &copy; {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
