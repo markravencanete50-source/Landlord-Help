@@ -1,5 +1,5 @@
 // Connects this site to its Firebase project in one go. Run it yourself: secrets are never printed.
-//   node scripts/connect-firebase.mjs [path-to-key.json] [--check]
+//   node scripts/connect-firebase.mjs [path-to-key.json] [--check] [--no-admin]
 // 1. Finds the private key you downloaded (Firebase > Project settings > Service accounts > Generate new private key)
 // 2. Writes .env.local (ignored by git) and the same settings to Vercel production
 // 3. Asks for the first admin's name, email and password
@@ -55,6 +55,11 @@ for (const [name, value] of Object.entries(settings)) {
   const r = spawnSync(`vercel env add ${name} production --force`, { input: value, shell: true, encoding: 'utf8' })
   if (r.status !== 0) stop(`Vercel did not accept ${name}. Run "vercel login" and try again.`)
   console.log(`Added ${name} to Vercel`)
+}
+
+if (process.argv.includes('--no-admin')) {
+  console.log('\nConnected. Add the first admin with scripts/create-admin.mjs.')
+  process.exit(0)
 }
 
 const rl = createInterface({ input: process.stdin, output: process.stdout })
