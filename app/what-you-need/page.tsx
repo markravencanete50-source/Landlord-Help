@@ -34,7 +34,7 @@ export default function WhatYouNeedPage() {
                 <tr>
                   <th scope="col">Job</th>
                   <th scope="col">When</th>
-                  <th scope="col">The law?</th>
+                  <th scope="col">By law?</th>
                   <th scope="col">Price</th>
                 </tr>
               </thead>
@@ -50,7 +50,7 @@ export default function WhatYouNeedPage() {
                           </Link>
                         </th>
                         <td>{FACTS.find((f) => f.id === n.when)?.when ?? 'Every rental'}</td>
-                        <td>{n.law ? 'Yes' : 'Good practice'}</td>
+                        <td>{n.law ? 'Yes' : 'No'}</td>
                         <td>{headlinePrice(s)}</td>
                       </tr>
                     )
