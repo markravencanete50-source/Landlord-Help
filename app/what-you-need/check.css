@@ -29,4 +29,4 @@
   .job button { padding: 4px 14px 8px; }
   .check__sum .btn { width: 100%; }
 }
-@media (max-width: 600px) { .check + .sec .gtable :is(th, td) { padding-right: 8px; overflow-wrap: anywhere; } .check + .sec .gtable :is(th, td):last-child { padding-right: 0; min-width: 5.2em; } }
+@media (max-width: 600px) { .check + .sec .gtable :is(th, td) { padding-right: 8px; } .check + .sec .gtable :is(th, td):last-child { padding-right: 0; min-width: 5.2em; } }

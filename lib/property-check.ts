@@ -4,7 +4,7 @@ export type FactId = 'gas' | 'tenant' | 'advertise' | 'furnished'
 export const FACTS: { id: FactId; label: string; when: string }[] = [
   { id: 'gas', label: 'It has gas', when: 'If there is gas' },
   { id: 'tenant', label: 'A new tenant is moving in', when: 'For a new tenant' },
-  { id: 'advertise', label: 'I am about to advertise it', when: 'Before advertising' },
+  { id: 'advertise', label: 'I am about to advertise it', when: 'Before you advertise' },
   { id: 'furnished', label: 'It is furnished', when: 'If furnished' },
 ]
 

@@ -60,7 +60,8 @@ export default function WhatYouNeedPage() {
             </table>
           </div>
           <p>
-            The <Link href="/for-landlords" className="textlink">full legal checklist</Link> also covers deposits, alarms and right to rent. For totals by size of
+            You can write your own tenancy agreement, but new tenants in England must be given certain written details before they agree to
+            the tenancy. The <Link href="/for-landlords" className="textlink">full legal checklist</Link> also covers deposits, alarms and right to rent. For totals by size of
             property, see <Link href="/guides/cost-of-letting-a-property" className="textlink">what it costs to let a property</Link>.
           </p>
         </div>
