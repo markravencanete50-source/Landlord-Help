@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { SERVICES, getService } from '@/lib/services'
 import { parseTrade } from '@/lib/validation'
-import { emailConfigured, sendLead, NOT_CONFIGURED_MESSAGE } from '@/lib/email'
+import { NOT_CONFIGURED_MESSAGE } from '@/lib/email'
+import { takeIn } from '@/lib/server/intake'
 
 export const runtime = 'nodejs'
 
@@ -20,12 +21,24 @@ export async function POST(request: Request) {
   if (Object.keys(errors).length > 0) {
     return NextResponse.json({ ok: false, message: 'Please check the highlighted fields.', errors }, { status: 422 })
   }
-  if (!emailConfigured()) {
-    return NextResponse.json({ ok: false, message: NOT_CONFIGURED_MESSAGE }, { status: 503 })
-  }
 
   const names = data.services.map((id) => getService(id)?.name ?? id).join(', ')
-  const result = await sendLead({
+  const marketing = (body as Record<string, unknown>).marketing === true
+  const result = await takeIn({
+    kind: 'trade',
+    name: data.name,
+    email: data.email,
+    phone: data.phone,
+    company: data.company,
+    branch: `${data.branches} branches, ${data.properties} properties`,
+    reference: '',
+    audience: 'agent',
+    services: data.services,
+    properties: [],
+    preferredDate: '',
+    notes: data.notes,
+    marketing,
+  }, {
     subject: `Trade account request: ${data.company}`.slice(0, 200),
     replyTo: data.email,
     rows: [
@@ -37,10 +50,11 @@ export async function POST(request: Request) {
       ['Branches', data.branches],
       ['Services wanted', names],
       ['Notes', data.notes],
+      ['Reminders and offers', marketing ? 'Yes' : 'Not agreed'],
     ],
   })
   if (!result.ok) {
-    return NextResponse.json({ ok: false, message: NOT_CONFIGURED_MESSAGE }, { status: 502 })
+    return NextResponse.json({ ok: false, message: NOT_CONFIGURED_MESSAGE }, { status: 503 })
   }
-  return NextResponse.json({ ok: true })
+  return NextResponse.json({ ok: true, number: result.number })
 }

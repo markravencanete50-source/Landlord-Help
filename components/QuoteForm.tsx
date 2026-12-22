@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { Field, FormStatus, ServiceChips, describedBy } from './formParts'
+import { Field, MarketingChoice, FormStatus, ServiceChips, describedBy } from './formParts'
 import { QuoteSummary } from './QuoteSummary'
 import { SEND_FAILED_MESSAGE } from '@/lib/config'
 import { SERVICES } from '@/lib/services'
@@ -70,6 +70,7 @@ export function QuoteForm() {
     website: '',
   })
   const [consent, setConsent] = useState(false)
+  const [marketing, setMarketing] = useState(false)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [status, setStatus] = useState<'idle' | 'sending' | 'ok' | 'error'>('idle')
   const [message, setMessage] = useState('')
@@ -113,6 +114,7 @@ export function QuoteForm() {
       services,
       audience,
       consent,
+      marketing,
     }
     const { errors: clientErrors } = parseQuote(payload, IDS)
     const last = STEPS.length - 1
@@ -478,6 +480,7 @@ export function QuoteForm() {
           </>
         )}
 
+        {step === 2 && <MarketingChoice checked={marketing} onChange={setMarketing} />}
         <FormStatus status={status} message={message} errors={errors} />
 
         <div className="form__nav">

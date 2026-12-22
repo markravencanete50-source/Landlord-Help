@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { SERVICES, getService } from '@/lib/services'
 import { parseQuote, normalisePostcode } from '@/lib/validation'
-import { emailConfigured, sendLead, NOT_CONFIGURED_MESSAGE } from '@/lib/email'
+import { NOT_CONFIGURED_MESSAGE } from '@/lib/email'
+import { takeIn } from '@/lib/server/intake'
 
 export const runtime = 'nodejs'
 
@@ -21,9 +22,6 @@ export async function POST(request: Request) {
   if (Object.keys(errors).length > 0) {
     return NextResponse.json({ ok: false, message: 'Please check the highlighted fields.', errors }, { status: 422 })
   }
-  if (!emailConfigured()) {
-    return NextResponse.json({ ok: false, message: NOT_CONFIGURED_MESSAGE }, { status: 503 })
-  }
 
   const names = data.services.map((id) => getService(id)?.name ?? id).join(', ')
   const propertyRows: [string, string][] =
@@ -37,7 +35,22 @@ export async function POST(request: Request) {
           `Property ${i + 1}`,
           `${normalisePostcode(p.postcode)}\n${p.address}\nBedrooms: ${p.bedrooms || '-'}`,
         ])
-  const result = await sendLead({
+  const marketing = (body as Record<string, unknown>).marketing === true
+  const result = await takeIn({
+    kind: 'order',
+    name: data.name,
+    email: data.email,
+    phone: data.phone,
+    company: data.company,
+    branch: data.branch,
+    reference: data.reference,
+    audience: data.audience,
+    services: data.services,
+    properties: data.properties.map((p) => ({ ...p, postcode: normalisePostcode(p.postcode) })),
+    preferredDate: data.date,
+    notes: data.notes,
+    marketing,
+  }, {
     subject: `Quote request (${data.audience}${data.properties.length > 1 ? `, ${data.properties.length} properties` : ''}): ${names}`.slice(0, 200),
     replyTo: data.email,
     rows: [
@@ -56,10 +69,11 @@ export async function POST(request: Request) {
       ...propertyRows,
       ['Preferred date', data.date],
       ['Notes', data.notes],
+      ['Reminders and offers', marketing ? 'Yes' : 'Not agreed'],
     ],
   })
   if (!result.ok) {
-    return NextResponse.json({ ok: false, message: NOT_CONFIGURED_MESSAGE }, { status: 502 })
+    return NextResponse.json({ ok: false, message: NOT_CONFIGURED_MESSAGE }, { status: 503 })
   }
-  return NextResponse.json({ ok: true })
+  return NextResponse.json({ ok: true, number: result.number })
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { isEmail } from '@/lib/validation'
-import { emailConfigured, sendLead, NOT_CONFIGURED_MESSAGE } from '@/lib/email'
+import { NOT_CONFIGURED_MESSAGE } from '@/lib/email'
+import { takeIn } from '@/lib/server/intake'
 
 export const runtime = 'nodejs'
 
@@ -25,10 +26,21 @@ export async function POST(request: Request) {
   if (Object.keys(errors).length > 0) {
     return NextResponse.json({ ok: false, message: 'Please check the highlighted fields.', errors }, { status: 422 })
   }
-  if (!emailConfigured()) {
-    return NextResponse.json({ ok: false, message: NOT_CONFIGURED_MESSAGE }, { status: 503 })
-  }
-  const result = await sendLead({
+  const result = await takeIn({
+    kind: 'message',
+    name,
+    email,
+    phone: '',
+    company: '',
+    branch: '',
+    reference: '',
+    audience: 'landlord',
+    services: [],
+    properties: [],
+    preferredDate: '',
+    notes: message,
+    marketing: body.marketing === true,
+  }, {
     subject: `Website message from ${name}`.slice(0, 200),
     replyTo: email,
     rows: [
@@ -37,6 +49,6 @@ export async function POST(request: Request) {
       ['Message', message],
     ],
   })
-  if (!result.ok) return NextResponse.json({ ok: false, message: NOT_CONFIGURED_MESSAGE }, { status: 502 })
-  return NextResponse.json({ ok: true })
+  if (!result.ok) return NextResponse.json({ ok: false, message: NOT_CONFIGURED_MESSAGE }, { status: 503 })
+  return NextResponse.json({ ok: true, number: result.number })
 }

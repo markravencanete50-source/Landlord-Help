@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { SEND_FAILED_MESSAGE } from '@/lib/config'
-import { Field, FormStatus, ServiceChips, describedBy } from './formParts'
+import { Field, MarketingChoice, FormStatus, ServiceChips, describedBy } from './formParts'
 import { SERVICES } from '@/lib/services'
 import { parseTrade, type FieldErrors } from '@/lib/validation'
 
@@ -14,6 +14,7 @@ export function TradeForm() {
     company: '', name: '', email: '', phone: '', properties: '', branches: '', notes: '', website: '',
   })
   const [consent, setConsent] = useState(false)
+  const [marketing, setMarketing] = useState(false)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [status, setStatus] = useState<'idle' | 'sending' | 'ok' | 'error'>('idle')
   const [message, setMessage] = useState('')
@@ -23,7 +24,7 @@ export function TradeForm() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const payload = { ...values, services, consent }
+    const payload = { ...values, services, consent, marketing }
     const { errors: clientErrors } = parseTrade(payload, IDS)
     setErrors(clientErrors)
     if (Object.keys(clientErrors).length > 0) {
@@ -122,6 +123,7 @@ export function TradeForm() {
         )}
       </div>
 
+      <MarketingChoice checked={marketing} onChange={setMarketing} />
       <FormStatus status={status} message={message} errors={errors} />
 
       <div>

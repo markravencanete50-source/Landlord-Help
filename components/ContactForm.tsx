@@ -2,12 +2,13 @@
 
 import { useState } from 'react'
 import { SEND_FAILED_MESSAGE } from '@/lib/config'
-import { Field, FormStatus, describedBy } from './formParts'
+import { Field, MarketingChoice, FormStatus, describedBy } from './formParts'
 import { isEmail, type FieldErrors } from '@/lib/validation'
 
 export function ContactForm() {
   const [v, setV] = useState({ name: '', email: '', message: '', website: '' })
   const [consent, setConsent] = useState(false)
+  const [marketing, setMarketing] = useState(false)
   const [errors, setErrors] = useState<FieldErrors>({})
   const [status, setStatus] = useState<'idle' | 'sending' | 'ok' | 'error'>('idle')
   const [message, setMessage] = useState('')
@@ -32,7 +33,7 @@ export function ContactForm() {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...v, consent }),
+        body: JSON.stringify({ ...v, consent, marketing }),
       })
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; errors?: FieldErrors }
       if (res.ok && json.ok) {
@@ -80,6 +81,7 @@ export function ContactForm() {
         </label>
         {errors.consent && <p className="err" id="cconsent-err" role="alert">{errors.consent}</p>}
       </div>
+      <MarketingChoice checked={marketing} onChange={setMarketing} />
       <FormStatus status={status} message={message} errors={errors} />
       <div>
         <button type="submit" className="btn" disabled={status === 'sending'}>

@@ -129,3 +129,15 @@ export function FormStatus({
   }
   return null
 }
+
+/** Separate, unticked permission for reminders and offers. Never required, and never bundled with the main consent. */
+export function MarketingChoice({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <div className="field">
+      <label className="consent">
+        <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+        <span>Email me when my certificates are due, and about other landlord services (optional). I can stop these at any time.</span>
+      </label>
+    </div>
+  )
+}

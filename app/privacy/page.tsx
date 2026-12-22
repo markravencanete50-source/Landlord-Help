@@ -31,10 +31,14 @@ export default function PrivacyPage() {
             lawful basis is taking steps at your request before entering into a contract, and our legitimate interest in
             running the business.
           </p>
+          <p>
+            We only send certificate reminders and offers for other services if you ticked the box to agree. You can stop
+            them at any time by replying to a message or using the contact page.
+          </p>
           <h2>Who we share it with</h2>
           <p>
             The House of Lettings team and the engineers, assessors and clerks who carry out your job, and service
-            providers that help us run the website and send email. We do not sell your data.
+            providers that help us run the website, store enquiries and send email. We do not sell your data.
           </p>
           <h2>How long we keep it</h2>
           <p>We keep enquiry details for as long as needed to deal with your request and for a reasonable period afterwards.</p>

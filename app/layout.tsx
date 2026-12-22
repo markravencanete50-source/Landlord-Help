@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import './fonts.css'
 import { Navbar } from '@/components/Navbar'
+import { SiteOnly } from '@/components/SiteOnly'
 import { Footer } from '@/components/Footer'
 import { MotionLayer } from '@/components/MotionLayer'
 import { JsonLd } from '@/components/JsonLd'
@@ -46,10 +47,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="skip">
           Skip to content
         </a>
-        <Navbar />
+        <SiteOnly>
+          <Navbar />
+        </SiteOnly>
         <main id="main">{children}</main>
-        <Footer />
-        <MotionLayer />
+        <SiteOnly>
+          <Footer />
+          <MotionLayer />
+        </SiteOnly>
         <JsonLd data={organisation} />
       </body>
     </html>

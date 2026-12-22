@@ -1,0 +1,9 @@
+rules_version = '2';
+// Browsers never talk to the database. The site and admin use the server only, so everything is denied here.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

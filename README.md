@@ -43,3 +43,14 @@ The three forms (`/quote`, `/trade-account`, `/contact`) POST to `app/api/*`. Th
 - Confirm insurance and legal services wording (regulatory status of whoever arranges the products).
 - Set `CONTACT_PHONE`, a real domain, and a Resend verified sender.
 - Add a contact route (no email or phone is published yet; set `CONTACT_EMAIL` or `CONTACT_PHONE`).
+
+## Admin (`/admin`)
+
+Every form (quote, trade account, contact) is saved as an order with its contact, then emailed if Resend is set up. Either one succeeding counts as sent.
+
+- `lib/crm.ts`: stages, next steps, renewal timings and offer suggestions. `lib/server/*`: database, sessions and all reads and writes. Browsers never reach the database (`firestore.rules` denies everything).
+- Sign in uses Firebase Auth, but only addresses with an active `admins/{email}` document get in. Set `active` to false to remove someone.
+- Add an admin: `node --env-file=.env.local scripts/create-admin.mjs name@example.com "Full Name"`.
+- Do not import `firebase-admin/auth`. It breaks on Vercel.
+- Reminders and offers may only go to contacts with `marketing: 'yes'` (the optional tick box on the forms).
+- Local testing: `firebase emulators:start --project demo-landlord-help --only auth,firestore`, with `FIRESTORE_EMULATOR_HOST` and `FIREBASE_AUTH_EMULATOR_HOST` set.
