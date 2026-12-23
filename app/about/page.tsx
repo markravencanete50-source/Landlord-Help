@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { PageHero } from '@/components/PageHero'
 import { CtaBand } from '@/components/ServiceCta'
 import { pageMeta } from '@/lib/seo'
-import { DELIVERED_BY } from '@/lib/config'
+import { COMPANY, COMPANY_ADDRESS, DELIVERED_BY, SITE_NAME } from '@/lib/config'
 
 export const metadata = pageMeta({
   title: 'About Us | Landlord Services at Fixed Prices | Landlord Help',
@@ -39,6 +39,12 @@ export default function AboutPage() {
             <p>
               {DELIVERED_BY}. Gas safety checks are carried out by Gas Safe registered engineers and electrical reports
               by qualified electricians.
+            </p>
+            <h2>The company behind it</h2>
+            <p>
+              {SITE_NAME} is a trading name of {COMPANY.name}, a letting agent with offices in Manchester and Leeds. Company
+              number {COMPANY.number}, registered office {COMPANY_ADDRESS}. We are a member of The Property Ombudsman and
+              Client Money Protect.
             </p>
             <h2>How we check the legal information</h2>
             <p>

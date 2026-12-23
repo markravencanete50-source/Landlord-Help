@@ -176,6 +176,9 @@ p { margin: 0 0 1em; }
 .lh-ft__by { display: flex; align-items: center; gap: 13px; margin-bottom: 22px; }
 .lh-ft__by img { width: 46px; height: 46px; object-fit: contain; flex-shrink: 0; }
 .lh-ft__by span { font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.88); line-height: 1.4; }
+.lh-ft__contact a { display: inline-block; padding: 6px 0; font-size: 16px; color: #c5cede; overflow-wrap: anywhere; }
+.lh-ft__contact a:hover { color: #fff; }
+.lh-ft__legal { max-width: calc(var(--page) + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); font-size: 14px; line-height: 1.7; color: #b6c2d6; }
 .lh-ft__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .lh-ft__col { display: flex; flex-direction: column; }
 .lh-ft__col-head { font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 8px; }
@@ -248,10 +251,14 @@ p { margin: 0 0 1em; }
 .prose > * { max-width: 68ch; }
 .prose h2 { font-family: var(--font-display); font-size: clamp(30px, 3vw, 42px); font-weight: 700; color: var(--ink); margin: 1.7em 0 0.5em; line-height: 1.25; }
 .prose p, .prose li { font-size: 17px; line-height: 1.75; color: #374151; }
+.prose h3 { font-size: 19px; font-weight: 700; color: var(--ink); margin: 1.5em 0 0.4em; line-height: 1.35; }
+.prose blockquote { margin: 0 0 1em; padding: 16px 20px; background: #f3f6fb; border-radius: 6px; font-size: 16px; line-height: 1.7; color: #374151; }
+.prose [id] { scroll-margin-top: calc(var(--nav-h) + 24px); }
 .prose ul { list-style: disc; padding-left: 1.3em; margin: 0 0 1em; }
 .prose li { margin-bottom: 0.4em; }
 .prose a { color: var(--logo-blue); text-decoration: underline; text-underline-offset: 3px; }
-.prose > :first-child { margin-top: 0; }
+.prose .aside-h { font-family: var(--font-sans); font-size: 18px; letter-spacing: 0; margin: 1.4em 0 0.3em; }
+.prose > :first-child, .prose > .aside-h:first-child { margin-top: 0; }
 .review-note, .prose .review-note { background: #fff6da; border-radius: 10px; padding: 14px 18px; font-size: 15px; line-height: 1.6; margin: 0 0 28px; max-width: 70ch; color: #5b4a12; }
 .with-aside { display: grid; gap: 36px; align-items: start; }
 @media (min-width: 900px) {

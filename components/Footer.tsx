@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { CATEGORIES } from '@/lib/services'
-import { CONTACT_EMAIL, CONTACT_PHONE, DELIVERED_BY, SITE_NAME } from '@/lib/config'
+import { COMPANY, COMPANY_ADDRESS, CONTACT_EMAIL, CONTACT_PHONE, DELIVERED_BY, SITE_NAME, telHref } from '@/lib/config'
 
 type FooterLink = { href: string; label: string }
 
@@ -51,13 +51,13 @@ export function Footer() {
             <span>{DELIVERED_BY}</span>
           </div>
           {CONTACT_EMAIL && (
-            <p>
+            <p className="lh-ft__contact">
               <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
             </p>
           )}
           {CONTACT_PHONE && (
-            <p>
-              <a href={`tel:${CONTACT_PHONE.replace(/\s/g, '')}`}>{CONTACT_PHONE}</a>
+            <p className="lh-ft__contact">
+              <a href={telHref(CONTACT_PHONE)}>{CONTACT_PHONE}</a>
             </p>
           )}
         </div>
@@ -68,6 +68,12 @@ export function Footer() {
           <Column head="Company" links={COMPANY_LINKS} />
         </nav>
       </div>
+
+      <p className="lh-ft__legal">
+        {SITE_NAME} is a trading name of {COMPANY.name}, registered in England and Wales, company number {COMPANY.number}.
+        Registered office: {COMPANY_ADDRESS}. Member of The Property Ombudsman ({COMPANY.ombudsman}) and Client Money
+        Protect ({COMPANY.clientMoney}).
+      </p>
 
       <div className="lh-ft__bar">
         <span>

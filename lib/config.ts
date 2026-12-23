@@ -13,15 +13,15 @@ export const SITE_URL = (
 ).replace(/\/$/, '')
 
 /** The day the main pages (home, prices, about and so on) last changed in a way a reader would notice. */
-export const PAGES_UPDATED = '2026-12-22'
+export const PAGES_UPDATED = '2026-12-23'
 
 export const SITE_TAGLINE = 'Every landlord service, at a price you can see before you ask'
 
 /** Single contact phone number. Leave empty to hide all phone UI. */
-export const CONTACT_PHONE: string = ''
+export const CONTACT_PHONE: string = '0161 768 1758'
 
 /** Public contact email. Leave empty to hide it. */
-export const CONTACT_EMAIL: string = ''
+export const CONTACT_EMAIL: string = 'info@houseoflettings.co.uk'
 
 const CONTACT_ROUTES = [CONTACT_EMAIL && `email ${CONTACT_EMAIL}`, CONTACT_PHONE && `call ${CONTACT_PHONE}`].filter(Boolean)
 
@@ -32,6 +32,30 @@ export const SEND_FAILED_MESSAGE = `We could not send this right now. Your answe
 
 /** Shown in the footer and on the about page. */
 export const DELIVERED_BY = 'Delivered by the House of Lettings team'
+
+/**
+ * The company behind the site. Name, number and office match Companies House; the memberships match the House of Lettings
+ * website (lib/credentials.ts in that repo). Change them here and every page follows.
+ */
+export const COMPANY = {
+  name: 'House of Lettings Limited',
+  number: '11676443',
+  street: 'Peter House, Oxford Street',
+  city: 'Manchester',
+  postcode: 'M1 5AN',
+  hours: 'Monday to Friday, 8am to 7pm',
+  ombudsman: 'T02474-0',
+  clientMoney: 'CMP006534',
+  ico: 'ZB607169',
+  complaintsUrl: 'https://www.houseoflettings.uk/complaints',
+} as const
+
+export const COMPANY_ADDRESS = `${COMPANY.street}, ${COMPANY.city} ${COMPANY.postcode}`
+
+/** The second office. */
+export const LEEDS_OFFICE = { address: '199 Roundhay Road, Harehills, Leeds LS8 5PL', phone: '0113 868 9212' } as const
+
+export const telHref = (phone: string) => `tel:${phone.replace(/\s/g, '')}`
 
 export function absoluteUrl(path = '/'): string {
   return `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { absoluteUrl, SITE_NAME, SITE_TAGLINE } from './config'
+import { absoluteUrl, COMPANY, CONTACT_EMAIL, CONTACT_PHONE, SITE_NAME, SITE_TAGLINE } from './config'
 
 export function pageMeta(opts: { title: string; description: string; path: string; absolute?: boolean; image?: string }): Metadata {
   const title = opts.absolute ? { absolute: opts.title } : opts.title
@@ -36,6 +36,16 @@ export const siteLd = {
       url: absoluteUrl('/'),
       logo: absoluteUrl('/icon.svg'),
       description: SITE_TAGLINE,
+      legalName: COMPANY.name,
+      email: CONTACT_EMAIL,
+      telephone: CONTACT_PHONE,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: COMPANY.street,
+        addressLocality: COMPANY.city,
+        postalCode: COMPANY.postcode,
+        addressCountry: 'GB',
+      },
       areaServed: { '@type': 'Country', name: 'United Kingdom' },
       knowsAbout: ['Landlord gas safety certificates', 'Electrical Installation Condition Reports', 'Energy Performance Certificates', 'Property inventories', 'Tenant referencing', "Renters' Rights Act"],
     },

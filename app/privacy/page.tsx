@@ -1,6 +1,6 @@
 import { PageHero } from '@/components/PageHero'
 import { pageMeta } from '@/lib/seo'
-import { SITE_NAME } from '@/lib/config'
+import { COMPANY, COMPANY_ADDRESS, CONTACT_EMAIL, SITE_NAME } from '@/lib/config'
 
 export const metadata = pageMeta({
   title: 'Privacy Policy | Landlord Help',
@@ -17,8 +17,12 @@ export default function PrivacyPage() {
         <div className="wrap prose">
           <h2>Who we are</h2>
           <p>
-            {SITE_NAME} is the controller of the personal information you send through this website. Services are
-            delivered by the House of Lettings team on our behalf.
+            {SITE_NAME} is a trading name of {COMPANY.name} (company number {COMPANY.number}), {COMPANY_ADDRESS}. We are the
+            controller of the personal information you send through this website, and we are registered with the
+            Information Commissioner&rsquo;s Office, number {COMPANY.ico}.
+          </p>
+          <p>
+            For anything about your data, email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
           </p>
           <h2>What we collect</h2>
           <ul>
@@ -37,7 +41,7 @@ export default function PrivacyPage() {
           </p>
           <h2>Who we share it with</h2>
           <p>
-            The House of Lettings team and the engineers, assessors and clerks who carry out your job, and service
+            Our own team and the engineers, assessors and clerks who carry out your job, and service
             providers that help us run the website, store enquiries and send email. We do not sell your data.
           </p>
           <p>
@@ -49,7 +53,7 @@ export default function PrivacyPage() {
           <h2>Your rights</h2>
           <p>
             You can ask to see, correct or delete your data, object to how we use it, or complain to the Information
-            Commissioner&rsquo;s Office. Use the contact page to make a request.
+            Commissioner&rsquo;s Office. Email us or use the contact page to make a request.
           </p>
           <h2>Cookies</h2>
           <p>

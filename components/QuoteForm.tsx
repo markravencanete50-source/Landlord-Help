@@ -569,6 +569,10 @@ export function QuoteForm() {
                 <Link href="/terms" target="_blank">
                   terms
                 </Link>
+                , and you ask us to do the work on the date we agree even if that is within your{' '}
+                <Link href="/terms#cancel" target="_blank">
+                  14 day right to cancel
+                </Link>
                 . Your card details go to Stripe and never reach this website.
               </>
             ) : (
