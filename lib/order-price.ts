@@ -52,6 +52,11 @@ const RULES: Record<string, Rule> = {
   },
   pat: { extras: [{ id: 'appliance', label: 'Appliances beyond 10', question: 'Appliances beyond the first 10', price: cost('pat', 'Each appliance beyond 10'), max: 100 }] },
 }
+/**
+ * Insurance is never sold through the card page. Arranging a policy is regulated by the FCA, and the exemption for
+ * introducers (Regulated Activities Order, article 33B) only covers passing on information.
+ */
+export const cardAllowed = (services: string[]) => services.every((s) => getService(s)?.category !== 'insurance')
 const APPLICANTS = 'referencing-service.applicants'
 
 export const ruleFor = (service: string): Rule | undefined => RULES[service]

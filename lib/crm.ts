@@ -34,6 +34,8 @@ export type Order = {
   amountPaid?: number
   amountRefunded?: number
   paidAt?: string
+  /** When a private customer asked us to start within the 14 day cancellation period and accepted losing the right once done. */
+  askedToStartAt?: string
   stripeSession?: string
   stripePayment?: string
   extraPayments?: string[]

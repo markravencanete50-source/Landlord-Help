@@ -8,10 +8,10 @@ import { PriceQuestions } from './PriceQuestions'
 import { QuoteSummary } from './QuoteSummary'
 import { SEND_FAILED_MESSAGE } from '@/lib/config'
 import { SERVICES } from '@/lib/services'
-import { MAX_PROPERTIES, parseQuote, type FieldErrors } from '@/lib/validation'
+import { MAX_PROPERTIES, START_EARLY_ERROR, parseQuote, type FieldErrors } from '@/lib/validation'
 import { setAudience, useAudience } from '@/lib/audience'
 import { clearDraft, readDraft, saveDraft } from '@/lib/order-draft'
-import { needsBedrooms, priceOrder } from '@/lib/order-price'
+import { cardAllowed, needsBedrooms, priceOrder } from '@/lib/order-price'
 import type { Options } from '@/lib/order-price'
 import { formatGBP } from '@/lib/pricing'
 
@@ -88,6 +88,7 @@ export function QuoteForm() {
 
   const [card, setCard] = useState({ card: false, test: false })
   const [byCard, setByCard] = useState(true)
+  const [startEarly, setStartEarly] = useState(false)
   useEffect(() => {
     fetch('/api/payments')
       .then((r) => r.json())
@@ -100,7 +101,7 @@ export function QuoteForm() {
   }, [])
   const shown = audience === 'agent' ? props : props.slice(0, 1)
   const price = priceOrder(services, shown)
-  const canPay = card.card && price.total > 0 && price.onRequest.length === 0
+  const canPay = card.card && cardAllowed(services) && price.total > 0 && price.onRequest.length === 0
   const paying = canPay && byCard
 
   // A message disappears as soon as its field is edited; it is checked again on the next submit.
@@ -145,7 +146,7 @@ export function QuoteForm() {
       consent,
       marketing,
       ...(orderId ? { retry: orderId } : {}),
-      ...(paying ? { pay: true, expectedTotal: price.total } : {}),
+      ...(paying ? { pay: true, expectedTotal: price.total, startEarly } : {}),
     }
     const { errors: clientErrors } = parseQuote(payload, IDS)
     const last = STEPS.length - 1
@@ -156,6 +157,7 @@ export function QuoteForm() {
       if (Object.keys(here).length === 0) goTo(step + 1)
       return
     }
+    if (paying && audience === 'landlord' && !startEarly) clientErrors.startEarly = START_EARLY_ERROR
     setErrors(clientErrors)
     if (Object.keys(clientErrors).length > 0) {
       showErrors(clientErrors)
@@ -544,6 +546,34 @@ export function QuoteForm() {
             {card.test && <p className="hint-line">Test mode, only you can see this. Use card 4242 4242 4242 4242 with any future date. No money moves.</p>}
           </fieldset>
         )}
+        {step === 2 && paying && audience === 'landlord' && (
+          <div className="field">
+            <label className="consent">
+              <input
+                type="checkbox"
+                checked={startEarly}
+                onChange={(e) => {
+                  setStartEarly(e.target.checked)
+                  clearError('startEarly')
+                }}
+                aria-invalid={Boolean(errors.startEarly)}
+                aria-describedby={errors.startEarly ? 'start-err' : undefined}
+              />
+              <span>
+                Please do the work on the date we agree, even if that is within my{' '}
+                <Link href="/terms#cancel" target="_blank">
+                  14 day right to cancel
+                </Link>
+                . I understand I lose that right once the work is finished.
+              </span>
+            </label>
+            {errors.startEarly && (
+              <p className="err" id="start-err" role="alert">
+                {errors.startEarly}
+              </p>
+            )}
+          </div>
+        )}
         <FormStatus status={status} message={message} errors={errors} />
 
         <div className="form__nav">
@@ -568,10 +598,6 @@ export function QuoteForm() {
                 By paying you agree to the{' '}
                 <Link href="/terms" target="_blank">
                   terms
-                </Link>
-                , and you ask us to do the work on the date we agree even if that is within your{' '}
-                <Link href="/terms#cancel" target="_blank">
-                  14 day right to cancel
                 </Link>
                 . Your card details go to Stripe and never reach this website.
               </>

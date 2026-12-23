@@ -23,7 +23,7 @@ export function contactIdFor(email: string): string {
 export type NewOrder = Pick<
   Order,
   'kind' | 'name' | 'email' | 'phone' | 'company' | 'branch' | 'reference' | 'audience' | 'services' | 'properties' | 'preferredDate' | 'notes'
-> & { marketing: boolean; estimate?: number | null } & Pick<Order, 'lines' | 'payment'>
+> & { marketing: boolean; estimate?: number | null } & Pick<Order, 'lines' | 'payment' | 'askedToStartAt'>
 
 export function log(tx: Transaction, contactId: string, by: string, text: string, orderId = '') {
   tx.set(contacts().doc(contactId).collection('activity').doc(), { at: now(), by, text, orderId })

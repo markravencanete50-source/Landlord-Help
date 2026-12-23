@@ -59,6 +59,8 @@ export type QuoteInput = {
   consent: boolean
 }
 
+export const START_EARLY_ERROR = 'Please tick this to pay now, or choose to send a request first.'
+
 /**
  * Validates a quote request. Error keys: services, name, company, email, phone, date, consent,
  * properties (count), and properties.<n>.postcode / .address / .bedrooms for each property.

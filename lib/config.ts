@@ -48,6 +48,9 @@ export const COMPANY = {
   clientMoney: 'CMP006534',
   ico: 'ZB607169',
   complaintsUrl: 'https://www.houseoflettings.uk/complaints',
+  /** Letting agents must publish their client money certificate (SI 2019/386, regulation 4). */
+  clientMoneyCertificate: 'https://www.houseoflettings.uk/certificates/client-money-protect-CMP006534.pdf',
+  ombudsmanCertificate: 'https://www.houseoflettings.uk/certificates/the-property-ombudsman-T02474-0.pdf',
 } as const
 
 export const COMPANY_ADDRESS = `${COMPANY.street}, ${COMPANY.city} ${COMPANY.postcode}`

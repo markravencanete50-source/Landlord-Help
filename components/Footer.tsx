@@ -71,8 +71,9 @@ export function Footer() {
 
       <p className="lh-ft__legal">
         {SITE_NAME} is a trading name of {COMPANY.name}, registered in England and Wales, company number {COMPANY.number}.
-        Registered office: {COMPANY_ADDRESS}. Member of The Property Ombudsman ({COMPANY.ombudsman}) and Client Money
-        Protect ({COMPANY.clientMoney}).
+        Registered office: {COMPANY_ADDRESS}. Member of{' '}
+        <a href={COMPANY.ombudsmanCertificate}>The Property Ombudsman ({COMPANY.ombudsman})</a> and{' '}
+        <a href={COMPANY.clientMoneyCertificate}>Client Money Protect ({COMPANY.clientMoney})</a>.
       </p>
 
       <div className="lh-ft__bar">

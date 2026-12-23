@@ -83,9 +83,10 @@ async function reopen(id: string, input: NewOrder, total: number): Promise<{ id:
       if (now.status !== 'expired') throw new Error('The earlier payment page is still open')
     }
   }
-  const { services, properties, phone, name, company, branch, reference, audience, preferredDate, notes, lines } = input
+  const { services, properties, phone, name, company, branch, reference, audience, preferredDate, notes, lines, askedToStartAt } = input
   await orderRef(id).update({
     services, properties, phone, name, company, branch, reference, audience, preferredDate, notes, lines: lines ?? [],
+    askedToStartAt: askedToStartAt ?? FieldValue.delete(),
     estimate: total, payment: 'waiting', nextStep: 'Waiting for the card payment', nextDue: today(), updatedAt: new Date().toISOString(),
   })
   return { id, number: o.number }

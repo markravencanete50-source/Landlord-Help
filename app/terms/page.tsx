@@ -24,7 +24,7 @@ export default function TermsPage() {
             <li>Nothing is booked until we confirm the service, the price and the date with you.</li>
             <li>If the price has to change, you can say no and get a full refund of anything you have paid.</li>
             <li>You can cancel or move a visit free of charge up to 48 hours before it.</li>
-            <li>Private customers also have a legal right to cancel within 14 days.</li>
+            <li>Private customers also have a legal right to cancel within 14 days, for any reason.</li>
             <li>If we cannot do a job you have paid for, we refund it.</li>
           </ul>
 
@@ -41,8 +41,8 @@ export default function TermsPage() {
           <h2>2. Requests and bookings</h2>
           <p>
             Sending a request, or paying by card, is an offer to buy the service. The contract starts when we confirm the
-            service, the price and the date with you. If we cannot accept an order, we tell you and refund anything you have
-            paid.
+            service, the price and the date with you by email. We send that email before any work starts, so please keep it as
+            your record. If we cannot accept an order, we tell you and refund anything you have paid.
           </p>
           <p>
             If you are an agent, or you order for someone else, you confirm that you have their permission. You are
@@ -93,8 +93,8 @@ export default function TermsPage() {
           <h2>6. Dates and timings</h2>
           <p>
             We aim to keep every appointment. Turnaround times on this website are targets, not guarantees. If we have to move
-            a visit, we tell you as soon as we can and offer a new date. If the new date does not suit you, you can cancel for a
-            full refund.
+            a visit, or something outside our control delays it, we tell you as soon as we can and offer a new date. If the new
+            date does not suit you, you can cancel for a full refund.
           </p>
           <p>
             Please order in good time. You remain responsible for having valid certificates and for giving copies to your
@@ -102,33 +102,50 @@ export default function TermsPage() {
           </p>
 
           <h2 id="cancel">7. Cancelling and refunds</h2>
-          <h3>Changing or cancelling a visit</h3>
-          <p>
-            Tell us at least 48 hours before the visit and there is no charge. If you cancel later than that, or we arrive and
-            cannot get in or cannot work safely, we may charge the costs we cannot recover, such as the engineer&rsquo;s
-            call-out. We will tell you how we worked it out, and it will never be more than the price of that service.
-          </p>
           <h3>Your 14 day right to cancel</h3>
           <p>
-            If you are a consumer, meaning you are ordering mainly for reasons outside a trade or business, you can cancel
-            within 14 days of the day we confirm your booking. You do not have to give a reason.
+            You have this right if you are a consumer. That means you are an individual ordering wholly or mainly for reasons
+            outside your trade, business, craft or profession. You can cancel within 14 days after the day we confirm your
+            booking, and you do not have to give a reason.
           </p>
           <p>
-            We only start within those 14 days if you ask us to. If you ask us to start and then cancel, you pay for the part we
-            have already done. Once the service is complete, you can no longer cancel it.
+            We only start the work within those 14 days if you ask us to. If you ask us to start and then cancel, you pay only for
+            the part we did before you told us, as a share of the full price. If we have not started, you get everything back.
+            Once we have finished work that you asked us to start, you lose the right to cancel it.
           </p>
           <p>
             To cancel, send us a clear message before the 14 days end, by email to <Email />, by phone or by post. You can use
-            this wording if you like:
+            this form, but you do not have to:
           </p>
           <blockquote>
-            To {COMPANY.name}, {COMPANY_ADDRESS}. I give notice that I cancel my contract for this service: [service and
-            property address]. Ordered on: [date]. Name: [your name]. Address: [your address]. Date: [today&rsquo;s date].
+            <p>
+              To {COMPANY.name}, {COMPANY_ADDRESS}, {CONTACT_EMAIL}
+            </p>
+            <p>
+              I/We [*] hereby give notice that I/We [*] cancel my/our [*] contract for the supply of the following service [*]:
+            </p>
+            <p>Ordered on [*]:</p>
+            <p>Name of consumer(s):</p>
+            <p>Address of consumer(s):</p>
+            <p>Signature of consumer(s) (only if this form is sent on paper):</p>
+            <p>Date:</p>
+            <p>[*] Delete as appropriate</p>
           </blockquote>
-          <h3>Services that start straight away</h3>
+          <h3>Changing or cancelling a visit</h3>
           <p>
-            Referencing, adverts and tenancy documents often start as soon as you order. If you cancel after we have started, we
-            take off the cost of the work already done and refund the rest.
+            Tell us at least 48 hours before the visit and there is no charge. This applies to every customer, before or after the
+            14 days.
+          </p>
+          <p>
+            If you cancel later than that, or we arrive and cannot get in or cannot work safely, we may charge the reasonable costs
+            this causes us, such as the engineer&rsquo;s call-out. We take off anything we save or can use for another job, we
+            show you how we worked it out, and it is never more than the price of that service. We do not make this charge if you
+            are cancelling under your 14 day right.
+          </p>
+          <h3>Services without a visit</h3>
+          <p>
+            Work on referencing, adverts and tenancy documents can start soon after we confirm your order. If you cancel after we
+            have started, you pay for the share of the work already done and we refund the rest.
           </p>
           <h3>If we cannot do the job</h3>
           <p>
@@ -137,8 +154,8 @@ export default function TermsPage() {
           </p>
           <h3>How refunds are paid</h3>
           <p>
-            We refund the card or account you paid with, within 14 days of agreeing the refund or of you cancelling under your
-            14 day right.
+            We refund the card or account you paid with, without delay and within 14 days of agreeing the refund or of you telling
+            us that you are cancelling. We do not charge a fee for refunds.
           </p>
 
           <h2>8. Certificates, reports and results</h2>
@@ -161,14 +178,15 @@ export default function TermsPage() {
             for the services you buy from us, including when someone else does the work for us.
           </p>
           <p>
-            Insurance and legal support are provided by our partners under their own terms. We give you those terms before you
-            commit.
+            Insurance and legal support are provided by our partners under their own terms, not by us. Your contract for them is
+            with the partner. We give you their name and terms before you commit.
           </p>
 
           <h2>10. If something goes wrong</h2>
           <p>
-            We carry out our services with reasonable care and skill. If we do not, tell us and we will put it right by doing
-            the work again or by refunding some or all of the price.
+            We carry out our services with reasonable care and skill. If we do not, tell us and we will do the work again at no
+            cost to you, within a reasonable time. If that is not possible, or it does not put things right, you can have some or
+            all of your money back.
           </p>
           <p>
             We are responsible for loss that is a foreseeable result of us breaking these terms or not taking reasonable care.
@@ -178,7 +196,8 @@ export default function TermsPage() {
           <p>If you order as a business, we are not responsible for loss of profit or for indirect loss.</p>
           <p>
             Nothing in these terms limits our liability for death or injury caused by negligence, for fraud, or for anything
-            else the law does not let us limit. Your legal rights as a consumer are not affected.
+            else the law does not let us limit. If you are a consumer, these terms do not affect your legal rights, including
+            your rights under the Consumer Rights Act 2015.
           </p>
 
           <h2>11. Complaints</h2>
@@ -188,9 +207,15 @@ export default function TermsPage() {
             ask for a review by a senior manager.
           </p>
           <p>
-            We are a member of <a href="https://www.tpos.co.uk/">The Property Ombudsman</a>, membership {COMPANY.ombudsman}. You
+            We are a member of <a href="https://www.tpos.co.uk/">The Property Ombudsman</a>, membership {COMPANY.ombudsman}, and
+            follow its code of practice, which you can read on its website. You
             can take your complaint there free of charge after our final answer, or if 8 weeks have passed without one. You must
             do this within 12 months of our final answer.
+          </p>
+          <p>
+            We are also a member of Client Money Protect, membership {COMPANY.clientMoney}. See our{' '}
+            <a href={COMPANY.clientMoneyCertificate}>client money certificate</a> and{' '}
+            <a href={COMPANY.ombudsmanCertificate}>ombudsman certificate</a>.
           </p>
 
           <h2>12. This website</h2>
@@ -203,7 +228,7 @@ export default function TermsPage() {
           <h2>13. Your information</h2>
           <p>
             Our <Link href="/privacy">privacy policy</Link> explains how we use personal information. If you give us details
-            about a tenant or anyone else, please make sure they know.
+            about a tenant or anyone else, please tell them and show them that policy.
           </p>
 
           <h2>14. Changes and the law</h2>
@@ -213,7 +238,8 @@ export default function TermsPage() {
           </p>
           <p>
             These terms are governed by the law of England and Wales, and its courts deal with any dispute. If you are a
-            consumer living in Scotland or Northern Ireland, you can also use your local courts.
+            consumer living in Scotland or Northern Ireland, you can also use your local courts and you keep any protection your
+            local law gives you.
           </p>
         </div>
       </section>

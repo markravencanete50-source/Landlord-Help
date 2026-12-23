@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
 import { SERVICES, getService } from '@/lib/services'
-import { parseQuote, normalisePostcode } from '@/lib/validation'
+import { START_EARLY_ERROR, parseQuote, normalisePostcode } from '@/lib/validation'
 import { NOT_CONFIGURED_MESSAGE } from '@/lib/email'
-import { priceOrder } from '@/lib/order-price'
+import { cardAllowed, priceOrder } from '@/lib/order-price'
 import { formatGBP } from '@/lib/pricing'
 import { takeIn } from '@/lib/server/intake'
 import { payLater, startPayment } from '@/lib/server/payments'
@@ -64,15 +64,21 @@ export async function POST(request: Request) {
     estimate: price.lines.length ? price.total : null,
   }
 
-  const { pay, expectedTotal, retry } = body as Record<string, unknown>
+  const { pay, expectedTotal, retry, startEarly } = body as Record<string, unknown>
   const alreadyPaid = () =>
     NextResponse.json({ ok: false, message: 'This order has already been paid, so you were not charged again. We will be in touch to confirm the date.' }, { status: 409 })
   if (pay === true) {
-    if (price.onRequest.length || price.total <= 0 || !(await cardOffered()).card) {
+    if (!cardAllowed(data.services) || price.onRequest.length || price.total <= 0 || !(await cardOffered()).card) {
       return NextResponse.json({ ok: false, message: 'Card payment is not available for this order. Send it as a request instead.' }, { status: 409 })
     }
     if (expectedTotal !== price.total) {
       return NextResponse.json({ ok: false, message: 'A price has changed since you opened this page. Refresh it to see the new total. Nothing was charged.' }, { status: 409 })
+    }
+    if (data.audience === 'landlord') {
+      if (startEarly !== true) {
+        return NextResponse.json({ ok: false, message: 'Please check the highlighted fields.', errors: { startEarly: START_EARLY_ERROR } }, { status: 422 })
+      }
+      order.askedToStartAt = new Date().toISOString()
     }
     try {
       const started = await startPayment(order, price.total, retry, new URL(request.url).origin)
